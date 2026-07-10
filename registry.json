@@ -1,0 +1,16 @@
+{
+  "apps": [
+    {
+      "id": "yilan",
+      "name": "Yılan",
+      "icon": "🐍",
+      "description": "Klasik yılan oyunu — ok tuşları veya WASD ile oyna.",
+      "category": "eğlence",
+      "version": "1.0.0",
+      "author": "Albis0",
+      "entry": "apps/yilan/app.html",
+      "defaultSize": { "w": 480, "h": 560 },
+      "minSize": { "w": 360, "h": 440 }
+    }
+  ]
+}
