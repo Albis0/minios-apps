@@ -3,6 +3,22 @@
 Apps that follow these guidelines feel like a native part of MiniOS. None of this
 is enforced by code, but PRs are reviewed against it.
 
+## Aim for depth — model it on a real app
+
+MiniOS's built-in apps are each modelled on a best-in-class product (Notes →
+Notion, Kanban → Trello, Tasks → Things, Color Studio → Coolors…). Aim for the
+same bar:
+
+- **Pick a reference app** and deliver its *core* experience — not a stripped
+  toy. A notes app should have real editing; a kanban should have real
+  drag-and-drop and card details.
+- **Go past the happy path:** empty states, keyboard shortcuts, editing and
+  deleting, sensible defaults, and data that survives a reload.
+- **A few features done well** beats a long list done shallowly. Depth over
+  breadth.
+
+Single-purpose micro-tools are welcome too — just make the one thing excellent.
+
 ## Design tokens
 
 MiniOS is a **dark environment**. Use this palette (already in the template):

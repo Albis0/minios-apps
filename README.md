@@ -15,18 +15,20 @@ MiniOS window.
 
 ## 📦 What's in the store
 
-| App | Category | Description |
-|-----|----------|-------------|
-| 📝 Notes | Productivity | Notebook with autosave, search and instant editing |
-| ✅ Tasks | Productivity | To-dos with priorities and active/done filters |
-| 🍅 Focus Timer | Productivity | Pomodoro timer with an animated progress ring |
-| 🗂️ Kanban | Productivity | Drag-and-drop board with To Do / Doing / Done |
-| ✍️ Markdown Pad | Productivity | Live split-pane Markdown editor + preview |
-| 📐 Unit Converter | Utilities | Length, mass, temperature, data, speed & area |
-| 🌍 World Clock | Utilities | Live clocks for cities around the world |
-| 🔑 Password Generator | Utilities | Strong passwords with a live strength meter |
-| 🎨 Color Studio | Utilities | Color picker with shades, tints & harmonies |
-| 🧩 JSON Studio | Developer | Format, minify, validate & explore JSON |
+Each app is modelled on a real, best-in-class app — not a toy demo.
+
+| App | Category | Modelled on | What it does |
+|-----|----------|-------------|--------------|
+| 📝 Notes | Productivity | Notion | Block editor with **slash commands**, markdown shortcuts, to-dos, favorites & emoji pages |
+| ✅ Tasks | Productivity | Things 3 | Today / Upcoming / Anytime / Logbook views, **projects with progress**, due dates & priorities |
+| 🍅 Focus Timer | Productivity | Pomofocus | Auto-cycling focus/break loop, gradient ring & a **7-day focus chart** |
+| 🗂️ Kanban | Productivity | Trello | **Multiple boards**, unlimited lists, labels, due dates, card detail modal & drag-and-drop |
+| ✍️ Markdown Pad | Productivity | Typora | Document library, **split/editor/preview modes**, tables, outline & reading stats |
+| 📐 Unit Converter | Utilities | Amount | **One input → every unit at once** across 9 categories, favorites & precision control |
+| 🌍 World Clock | Utilities | macOS Clock | **Analog + digital** clocks for 80 cities, a **time-travel slider** & home city |
+| 🔑 Password Generator | Utilities | 1Password | Password / passphrase / PIN modes, **entropy meter + crack-time** & masked history |
+| 🎨 Color Studio | Utilities | Coolors | 5-column palette with **lock & shuffle**, shades, harmonies & **WCAG contrast** |
+| 🧩 JSON Studio | Developer | JSON Crack | Line-numbered editor, **interactive tree**, path breadcrumb, sort/escape & error jumping |
 
 ## 🚀 Build your own app
 

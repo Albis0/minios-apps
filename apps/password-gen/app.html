@@ -13,75 +13,97 @@
   html, body { height: 100%; }
   body {
     background: var(--bg); color: var(--text); height: 100%; display: flex; flex-direction: column;
-    gap: 4px; padding: 18px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    -webkit-font-smoothing: antialiased; overflow-y: auto;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased; overflow: hidden;
   }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
-  h1 { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
 
-  .output {
-    display: flex; gap: 8px; margin-bottom: 8px;
+  .tabs { display: flex; justify-content: center; gap: 6px; padding: 16px 16px 0; }
+  .tab {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 999px; color: var(--text-dim);
+    font-size: 12px; padding: 6px 16px; cursor: pointer; transition: all 150ms;
   }
-  #pw {
-    flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-    padding: 14px 16px; color: var(--text); font-family: ui-monospace, Menlo, monospace; font-size: 17px;
-    outline: none; user-select: all; word-break: break-all;
+  .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .main { padding: 16px 20px 8px; display: flex; flex-direction: column; gap: 14px; }
+  .output-wrap { position: relative; }
+  #output {
+    width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px 90px 18px 16px; color: var(--text); font-size: 19px; text-align: left;
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace; word-break: break-all;
+    min-height: 62px; display: flex; align-items: center; line-height: 1.4;
   }
-  .icon-btn {
-    border: 1px solid var(--border); background: var(--surface); border-radius: 10px; width: 46px;
-    color: var(--text-dim); font-size: 17px; cursor: pointer; transition: all 150ms;
+  #output .digit { color: #7dd3fc; }
+  #output .symbol { color: #f0abfc; }
+  .out-actions { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); display: flex; gap: 4px; }
+  .oa-btn {
+    background: #101010; border: 1px solid var(--border); color: var(--text-dim); width: 32px; height: 32px;
+    border-radius: 8px; cursor: pointer; font-size: 13px; transition: all 140ms;
   }
-  .icon-btn:hover { border-color: var(--accent); color: var(--text); }
+  .oa-btn:hover { border-color: var(--accent); color: var(--text); }
+  .oa-btn.ok { border-color: #10b981; color: #10b981; }
 
-  .meter { height: 6px; border-radius: 999px; background: var(--surface); overflow: hidden; margin-bottom: 4px; }
-  .meter-fill { height: 100%; width: 0; border-radius: 999px; transition: width 300ms ease, background 300ms ease; }
-  .strength { font-size: 12px; color: var(--text-faint); margin-bottom: 14px; }
+  .strength { display: flex; align-items: center; gap: 10px; }
+  .meter { flex: 1; height: 6px; border-radius: 999px; background: var(--surface); overflow: hidden; }
+  .meter-fill { height: 100%; border-radius: 999px; width: 0; transition: width 300ms ease, background 300ms; }
+  #strength-label { font-size: 11.5px; color: var(--text-dim); white-space: nowrap; }
+  #crack-label { font-size: 11px; color: var(--text-faint); }
 
-  .control { margin-bottom: 14px; }
-  .control-label { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-dim); margin-bottom: 6px; }
-  .control-label b { color: var(--text); font-variant-numeric: tabular-nums; }
-  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .controls { display: flex; flex-direction: column; gap: 10px; }
+  .ctl-row { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--text-dim); }
+  .ctl-row label { width: 84px; flex-shrink: 0; }
+  .ctl-row input[type="range"] { flex: 1; accent-color: var(--accent); }
+  .ctl-val { width: 28px; text-align: right; font-variant-numeric: tabular-nums; color: var(--text); }
+  .toggles { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tg {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 999px; color: var(--text-dim);
+    font-size: 12px; padding: 5px 13px; cursor: pointer; transition: all 130ms; user-select: none;
+  }
+  .tg.on { background: color-mix(in srgb, var(--accent) 24%, var(--surface)); border-color: var(--accent); color: var(--text); }
 
-  .toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
-  .toggle { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; cursor: pointer; font-size: 13px; user-select: none; }
-  .toggle input { accent-color: var(--accent); }
+  #generate {
+    background: var(--accent); border: none; color: #fff; font-size: 14px; font-weight: 600;
+    padding: 12px; border-radius: 12px; cursor: pointer; transition: filter 150ms, transform 100ms; letter-spacing: 0.03em;
+  }
+  #generate:hover { filter: brightness(1.1); }
+  #generate:active { transform: scale(0.985); }
 
-  .gen { width: 100%; border: none; border-radius: 10px; background: var(--accent); color: #fff; padding: 12px; font-size: 15px; font-weight: 500; cursor: pointer; transition: filter 150ms; }
-  .gen:hover { filter: brightness(1.12); }
-
-  .history { margin-top: 16px; }
-  .history h2 { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
-  .hist-item { font-family: ui-monospace, monospace; font-size: 12px; color: var(--text-dim); background: var(--surface); border-radius: 6px; padding: 7px 10px; margin-bottom: 4px; user-select: all; word-break: break-all; }
+  .history { flex: 1; overflow-y: auto; padding: 4px 20px 16px; }
+  .history h2 { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--text-faint); text-transform: uppercase; padding: 8px 2px 6px; }
+  .h-item {
+    display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 9px; background: transparent;
+    font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; animation: pop 160ms ease-out;
+  }
+  .h-item:hover { background: #141414; }
+  @keyframes pop { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .h-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-dim); }
+  .h-btn { background: none; border: none; color: var(--text-faint); cursor: pointer; font-size: 12px; padding: 3px 6px; border-radius: 5px; opacity: 0; transition: all 130ms; }
+  .h-item:hover .h-btn { opacity: 1; }
+  .h-btn:hover { color: var(--text); background: var(--surface); }
+  .h-empty { color: var(--text-faint); font-size: 12px; padding: 8px 2px; }
 </style>
 </head>
 <body>
-  <h1>🔑 Password Generator</h1>
-
-  <div class="output">
-    <div id="pw" tabindex="0"></div>
-    <button class="icon-btn" id="regen" title="Regenerate">↻</button>
+  <div class="tabs" id="tabs"></div>
+  <div class="main">
+    <div class="output-wrap">
+      <div id="output"></div>
+      <div class="out-actions">
+        <button class="oa-btn" id="copy" title="Copy">⧉</button>
+        <button class="oa-btn" id="regen" title="Regenerate">↻</button>
+      </div>
+    </div>
+    <div class="strength">
+      <div class="meter"><div class="meter-fill" id="meter"></div></div>
+      <span id="strength-label"></span>
+    </div>
+    <div id="crack-label"></div>
+    <div class="controls" id="controls"></div>
+    <button id="generate">Generate</button>
   </div>
-
-  <div class="meter"><div class="meter-fill" id="meter"></div></div>
-  <div class="strength" id="strength"></div>
-
-  <div class="control">
-    <div class="control-label">Length <b id="lenVal">16</b></div>
-    <input type="range" id="len" min="6" max="48" value="16" />
-  </div>
-
-  <div class="toggles">
-    <label class="toggle"><input type="checkbox" id="lower" checked> Lowercase</label>
-    <label class="toggle"><input type="checkbox" id="upper" checked> Uppercase</label>
-    <label class="toggle"><input type="checkbox" id="digits" checked> Digits</label>
-    <label class="toggle"><input type="checkbox" id="symbols" checked> Symbols</label>
-  </div>
-
-  <button class="gen" id="gen">Generate new password</button>
-
   <div class="history">
-    <h2>Recent</h2>
-    <div id="hist"></div>
+    <h2>History</h2>
+    <div id="h-list"></div>
   </div>
 
 <script>
@@ -97,63 +119,300 @@ const MiniOS = (() => {
   return { ready(cb){ readyCb = cb; if (currentData !== null) cb(currentData); else setTimeout(() => { if (currentData === null && readyCb) { currentData = false; readyCb(null); } }, 400); }, save(d){ parent.postMessage({ type: "minios:save", data: d }, "*"); } };
 })();
 
+/* EFF-style short word list (subset, 220 words) */
+const WORDS = ("acid acorn actor adapt aged agent ajar alarm album alert alias alibi alien alley aloe" +
+" amber ample anchor angle ankle apple april apron arch arena argue arise armor aroma arrow aspen" +
+" atlas atom attic audio august aunt autumn avid axis bacon badge bagel baker bamboo banjo barge basil" +
+" baton beach beak beam bean bear beast begin bell belt bench berry bike birch bison blade blank blaze" +
+" blend blimp blink bloom blush board boat bolt bonus book boost booth bounce bovine boxer brave bread" +
+" breeze brick bridge bright brisk broad broth brow brush budget buggy bulb bunch bunny bus cabin cable" +
+" cactus cadet cake camel campus canal candy canoe canyon cape cargo carol carve cash castle catchy cedar" +
+" cell chair chalk charm chase cheek cheer chef cherry chest chief chill chip chord chrome cider cinema" +
+" circle city civic civil clad claim clamp clap clash clasp class claw clay clean clear clerk click cliff" +
+" climb cling cloak clock clone cloth cloud clover club clue coach coast cobalt cocoa code coil coin cola" +
+" cold colt comet comic cone coral cork corn cost cotton couch cougar count court cover cozy craft crane" +
+" crate crater crayon cream credo creek crepe crew crib crisp crop cross crowd crown crumb crush crust cub" +
+" cube cupid curb curl curve cycle daily dairy daisy dance dandy dart dash dawn deal decaf decal deck").split(/\s+/).filter(Boolean);
+
+const TABS = [
+  { id: "password", label: "Password" },
+  { id: "passphrase", label: "Passphrase" },
+  { id: "pin", label: "PIN" },
+];
+
+let tab = "password";
+let opts = {
+  password: { length: 20, upper: true, lower: true, digits: true, symbols: true },
+  passphrase: { words: 4, sep: "-", capitalize: true, digit: true },
+  pin: { length: 6 },
+};
+let history = [];  // [{ value, when }]
+let current = "";
+let revealed = {};
+
+MiniOS.ready((data) => {
+  if (data) {
+    if (data.opts) opts = { ...opts, ...data.opts };
+    if (Array.isArray(data.history)) history = data.history;
+    if (data.tab && TABS.some((t) => t.id === data.tab)) tab = data.tab;
+  }
+  renderTabs(); renderControls(); generate(false); renderHistory();
+});
+function persist() { MiniOS.save({ opts, history, tab }); }
+
+/* ---- Random helpers (crypto-secure) ---- */
+function randInt(max) {
+  const buf = new Uint32Array(1);
+  const limit = Math.floor(0xFFFFFFFF / max) * max;
+  let v;
+  do { crypto.getRandomValues(buf); v = buf[0]; } while (v >= limit);
+  return v % max;
+}
+function pick(arr) { return arr[randInt(arr.length)]; }
+
+/* ---- Generation ---- */
 const SETS = {
-  lower: "abcdefghijklmnopqrstuvwxyz",
-  upper: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
-  digits: "0123456789",
-  symbols: "!@#$%^&*()-_=+[]{};:,.<>?",
+  upper: "ABCDEFGHJKLMNPQRSTUVWXYZ",
+  lower: "abcdefghijkmnopqrstuvwxyz",
+  digits: "23456789",
+  symbols: "!@#$%^&*()-_=+[]{};:,.?/",
 };
 
-const el = (id) => document.getElementById(id);
-let history = [];
-
-MiniOS.ready((data) => { history = Array.isArray(data?.history) ? data.history.slice(0, 5) : []; renderHistory(); generate(false); });
-
-function activeSets() {
-  return Object.keys(SETS).filter((k) => el(k).checked);
+function generateValue() {
+  if (tab === "password") {
+    const o = opts.password;
+    let pool = "", required = [];
+    for (const k of ["upper", "lower", "digits", "symbols"]) {
+      if (o[k]) { pool += SETS[k]; required.push(pick(SETS[k].split(""))); }
+    }
+    if (!pool) { pool = SETS.lower; required = [pick(SETS.lower.split(""))]; }
+    const chars = [...required];
+    while (chars.length < o.length) chars.push(pool[randInt(pool.length)]);
+    // shuffle (Fisher-Yates)
+    for (let i = chars.length - 1; i > 0; i--) {
+      const j = randInt(i + 1);
+      [chars[i], chars[j]] = [chars[j], chars[i]];
+    }
+    return chars.slice(0, o.length).join("");
+  }
+  if (tab === "passphrase") {
+    const o = opts.passphrase;
+    const words = Array.from({ length: o.words }, () => {
+      let w = pick(WORDS);
+      if (o.capitalize) w = w[0].toUpperCase() + w.slice(1);
+      return w;
+    });
+    if (o.digit) words[randInt(words.length)] += randInt(10);
+    return words.join(o.sep);
+  }
+  // pin
+  return Array.from({ length: opts.pin.length }, () => randInt(10)).join("");
 }
 
-function generate(record = true) {
-  const len = Number(el("len").value);
-  const sets = activeSets();
-  if (sets.length === 0) { el("lower").checked = true; sets.push("lower"); }
-  const pool = sets.map((k) => SETS[k]).join("");
-  const arr = new Uint32Array(len);
-  crypto.getRandomValues(arr);
-  let pw = "";
-  for (let i = 0; i < len; i++) pw += pool[arr[i] % pool.length];
-  el("pw").textContent = pw;
-  updateStrength(len, pool.length);
-  if (record) {
-    history.unshift(pw); history = history.slice(0, 5);
-    MiniOS.save({ history }); renderHistory();
+/* ---- Entropy / strength ---- */
+function entropyBits(value) {
+  if (tab === "passphrase") {
+    const o = opts.passphrase;
+    let bits = o.words * Math.log2(WORDS.length);
+    if (o.digit) bits += Math.log2(10 * o.words);
+    return bits;
+  }
+  if (tab === "pin") return opts.pin.length * Math.log2(10);
+  const o = opts.password;
+  let pool = 0;
+  if (o.upper) pool += SETS.upper.length;
+  if (o.lower) pool += SETS.lower.length;
+  if (o.digits) pool += SETS.digits.length;
+  if (o.symbols) pool += SETS.symbols.length;
+  pool = pool || SETS.lower.length;
+  return value.length * Math.log2(pool);
+}
+
+function strengthInfo(bits) {
+  if (bits < 35) return { label: "Weak", color: "#ef4444", pct: 22 };
+  if (bits < 60) return { label: "Fair", color: "#f59e0b", pct: 45 };
+  if (bits < 90) return { label: "Strong", color: "#22c55e", pct: 72 };
+  return { label: "Excellent", color: "#10b981", pct: 100 };
+}
+
+function crackTime(bits) {
+  // 10 billion guesses/second (offline attack)
+  const seconds = Math.pow(2, bits - 1) / 1e10;
+  if (seconds < 1) return "instantly";
+  const units = [["year", 31557600], ["day", 86400], ["hour", 3600], ["minute", 60], ["second", 1]];
+  for (const [name, s] of units) {
+    if (seconds >= s) {
+      const v = seconds / s;
+      if (name === "year" && v > 1e9) return (v / 1e9).toPrecision(3) + " billion years";
+      if (name === "year" && v > 1e6) return (v / 1e6).toPrecision(3) + " million years";
+      if (name === "year" && v > 1e3) return Math.round(v / 1e3).toLocaleString() + " thousand years";
+      return Math.round(v).toLocaleString() + " " + name + (v >= 2 ? "s" : "");
+    }
+  }
+  return "instantly";
+}
+
+/* ---- Generate + scramble animation ---- */
+let scrambleTimer = null;
+function generate(save = true) {
+  const target = generateValue();
+  current = target;
+  const outEl = document.getElementById("output");
+  clearInterval(scrambleTimer);
+
+  const pool = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%";
+  let frame = 0;
+  const frames = 10;
+  scrambleTimer = setInterval(() => {
+    frame++;
+    const reveal = Math.floor((frame / frames) * target.length);
+    const shown = target.slice(0, reveal) +
+      Array.from({ length: target.length - reveal }, () => pool[randInt(pool.length)]).join("");
+    outEl.innerHTML = colorize(shown);
+    if (frame >= frames) { clearInterval(scrambleTimer); outEl.innerHTML = colorize(target); }
+  }, 28);
+
+  const bits = entropyBits(target);
+  const info = strengthInfo(bits);
+  const meter = document.getElementById("meter");
+  meter.style.width = info.pct + "%";
+  meter.style.background = info.color;
+  document.getElementById("strength-label").textContent = `${info.label} · ${Math.round(bits)} bits`;
+  document.getElementById("crack-label").textContent = `Time to crack (offline, 10B guesses/s): ${crackTime(bits)}`;
+
+  if (save) {
+    history.unshift({ value: target, when: Date.now() });
+    history = history.slice(0, 10);
+    persist(); renderHistory();
   }
 }
 
-function updateStrength(len, poolSize) {
-  const entropy = len * Math.log2(poolSize);
-  const pct = Math.min(100, (entropy / 100) * 100);
-  const fill = el("meter");
-  fill.style.width = pct + "%";
-  let color, label;
-  if (entropy < 40) { color = "#ef4444"; label = "Weak"; }
-  else if (entropy < 60) { color = "#f59e0b"; label = "Fair"; }
-  else if (entropy < 90) { color = "#10b981"; label = "Strong"; }
-  else { color = "#22d3ee"; label = "Excellent"; }
-  fill.style.background = color;
-  el("strength").textContent = `${label} · ~${Math.round(entropy)} bits of entropy`;
+function colorize(s) {
+  return [...s].map((ch) => {
+    if (/\d/.test(ch)) return `<span class="digit">${esc(ch)}</span>`;
+    if (/[^a-zA-Z0-9]/.test(ch)) return `<span class="symbol">${esc(ch)}</span>`;
+    return esc(ch);
+  }).join("");
+}
+
+/* ---- Copy with fallbacks (sandbox-safe) ---- */
+async function copyText(text, btn) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch { /* blocked in sandbox */ }
+  if (!ok) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      ok = document.execCommand("copy");
+      ta.remove();
+    } catch { ok = false; }
+  }
+  if (btn) {
+    btn.classList.add("ok");
+    btn.textContent = ok ? "✓" : "✕";
+    setTimeout(() => { btn.classList.remove("ok"); btn.textContent = "⧉"; }, 1200);
+  }
+}
+
+/* ---- UI ---- */
+function renderTabs() {
+  const el = document.getElementById("tabs");
+  el.innerHTML = "";
+  for (const t of TABS) {
+    const b = document.createElement("button");
+    b.className = "tab" + (tab === t.id ? " active" : "");
+    b.textContent = t.label;
+    b.onclick = () => { tab = t.id; persist(); renderTabs(); renderControls(); generate(false); };
+    el.appendChild(b);
+  }
+}
+
+function renderControls() {
+  const el = document.getElementById("controls");
+  if (tab === "password") {
+    const o = opts.password;
+    el.innerHTML = `
+      <div class="ctl-row"><label>Length</label><input type="range" id="len" min="8" max="64" value="${o.length}"><span class="ctl-val" id="len-val">${o.length}</span></div>
+      <div class="toggles">
+        <span class="tg ${o.upper ? "on" : ""}" data-k="upper">ABC</span>
+        <span class="tg ${o.lower ? "on" : ""}" data-k="lower">abc</span>
+        <span class="tg ${o.digits ? "on" : ""}" data-k="digits">123</span>
+        <span class="tg ${o.symbols ? "on" : ""}" data-k="symbols">#$&</span>
+      </div>`;
+    el.querySelector("#len").oninput = (e) => {
+      o.length = Number(e.target.value);
+      el.querySelector("#len-val").textContent = o.length;
+      persist(); generate(false);
+    };
+    el.querySelectorAll(".tg").forEach((t) => {
+      t.onclick = () => {
+        const k = t.dataset.k;
+        const onCount = ["upper","lower","digits","symbols"].filter((x) => o[x]).length;
+        if (o[k] && onCount === 1) return; // keep at least one set
+        o[k] = !o[k];
+        t.classList.toggle("on");
+        persist(); generate(false);
+      };
+    });
+  } else if (tab === "passphrase") {
+    const o = opts.passphrase;
+    el.innerHTML = `
+      <div class="ctl-row"><label>Words</label><input type="range" id="words" min="3" max="8" value="${o.words}"><span class="ctl-val" id="words-val">${o.words}</span></div>
+      <div class="toggles">
+        <span class="tg ${o.sep === "-" ? "on" : ""}" data-sep="-">dash-case</span>
+        <span class="tg ${o.sep === "." ? "on" : ""}" data-sep=".">dot.case</span>
+        <span class="tg ${o.sep === " " ? "on" : ""}" data-sep=" ">spaces</span>
+        <span class="tg ${o.capitalize ? "on" : ""}" data-k="capitalize">Capitalize</span>
+        <span class="tg ${o.digit ? "on" : ""}" data-k="digit">+ digit</span>
+      </div>`;
+    el.querySelector("#words").oninput = (e) => {
+      o.words = Number(e.target.value);
+      el.querySelector("#words-val").textContent = o.words;
+      persist(); generate(false);
+    };
+    el.querySelectorAll(".tg[data-sep]").forEach((t) => {
+      t.onclick = () => { o.sep = t.dataset.sep; persist(); renderControls(); generate(false); };
+    });
+    el.querySelectorAll(".tg[data-k]").forEach((t) => {
+      t.onclick = () => { o[t.dataset.k] = !o[t.dataset.k]; t.classList.toggle("on"); persist(); generate(false); };
+    });
+  } else {
+    const o = opts.pin;
+    el.innerHTML = `
+      <div class="ctl-row"><label>Digits</label><input type="range" id="len" min="4" max="12" value="${o.length}"><span class="ctl-val" id="len-val">${o.length}</span></div>`;
+    el.querySelector("#len").oninput = (e) => {
+      o.length = Number(e.target.value);
+      el.querySelector("#len-val").textContent = o.length;
+      persist(); generate(false);
+    };
+  }
 }
 
 function renderHistory() {
-  el("hist").innerHTML = history.length
-    ? history.map((p) => `<div class="hist-item">${p.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</div>`).join("")
-    : `<div style="color:var(--text-faint);font-size:12px">Nothing yet</div>`;
+  const el = document.getElementById("h-list");
+  el.innerHTML = history.length ? "" : '<div class="h-empty">Generated passwords appear here (last 10)</div>';
+  history.forEach((h, i) => {
+    const item = document.createElement("div");
+    item.className = "h-item";
+    const masked = revealed[i] ? esc(h.value) : "•".repeat(Math.min(18, h.value.length));
+    item.innerHTML = `
+      <span class="h-text">${masked}</span>
+      <button class="h-btn" data-a="reveal">${revealed[i] ? "Hide" : "Show"}</button>
+      <button class="h-btn" data-a="copy">Copy</button>`;
+    item.querySelector('[data-a="reveal"]').onclick = () => { revealed[i] = !revealed[i]; renderHistory(); };
+    item.querySelector('[data-a="copy"]').onclick = (e) => void copyText(h.value, null).then(() => {
+      e.target.textContent = "✓"; setTimeout(() => (e.target.textContent = "Copy"), 1000);
+    });
+    el.appendChild(item);
+  });
 }
 
-el("len").oninput = () => { el("lenVal").textContent = el("len").value; generate(false); };
-Object.keys(SETS).forEach((k) => (el(k).onchange = () => generate(false)));
-el("gen").onclick = () => generate(true);
-el("regen").onclick = () => generate(true);
+document.getElementById("generate").onclick = () => generate(true);
+document.getElementById("regen").onclick = () => generate(true);
+document.getElementById("copy").onclick = (e) => void copyText(current, e.currentTarget);
+
+function esc(s) { const d = document.createElement("div"); d.textContent = s ?? ""; return d.innerHTML; }
 </script>
 </body>
 </html>

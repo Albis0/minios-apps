@@ -18,52 +18,75 @@
   }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
-  header { padding: 16px 18px 8px; }
-  h1 { font-size: 18px; font-weight: 600; }
-  .cats { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 18px 12px; }
-  .cat { background: var(--surface); border: none; border-radius: 999px; color: var(--text-dim); font-size: 12px; padding: 6px 13px; cursor: pointer; transition: all 150ms; }
-  .cat.active { background: var(--accent); color: #fff; }
+  .cats { display: flex; gap: 6px; padding: 14px 16px 10px; overflow-x: auto; flex-shrink: 0; }
+  .cat {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; color: var(--text-dim);
+    font-size: 11px; padding: 8px 0; cursor: pointer; transition: all 140ms; width: 74px; flex-shrink: 0;
+  }
+  .cat span.ic { font-size: 17px; }
+  .cat.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .cat:not(.active):hover { border-color: var(--accent); }
 
-  .body { flex: 1; padding: 10px 18px; display: flex; flex-direction: column; gap: 12px; }
-  .row { display: flex; flex-direction: column; gap: 6px; }
-  .row label { font-size: 12px; color: var(--text-faint); }
-  .field { display: flex; gap: 8px; }
-  .field input {
-    flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-    padding: 12px 14px; color: var(--text); font-size: 20px; outline: none; font-variant-numeric: tabular-nums;
+  .input-zone { padding: 4px 16px 10px; flex-shrink: 0; }
+  .input-row { display: flex; gap: 8px; }
+  #amount {
+    flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 13px 15px; color: var(--text); font-size: 24px; outline: none; font-variant-numeric: tabular-nums;
+    min-width: 0;
   }
-  .field input:focus { border-color: var(--accent); }
-  .field select {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-    color: var(--text); font-size: 14px; padding: 0 12px; outline: none; cursor: pointer; min-width: 120px;
+  #amount:focus { border-color: var(--accent); }
+  #from-unit {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    color: var(--text); font-size: 14px; padding: 0 12px; outline: none; cursor: pointer; min-width: 130px;
   }
-  .swap {
-    align-self: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border);
-    background: var(--surface); color: var(--accent); font-size: 18px; cursor: pointer; transition: transform 250ms ease;
+  #from-unit:focus { border-color: var(--accent); }
+  .sub-row { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+  #unit-search {
+    background: none; border: none; border-bottom: 1px dashed var(--border); color: var(--text-dim);
+    font-size: 12px; outline: none; padding: 3px 2px; width: 150px;
   }
-  .swap:hover { transform: rotate(180deg); }
+  #unit-search:focus { border-bottom-color: var(--accent); }
+  .precision { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-faint); }
+  .prec-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text-dim); width: 22px; height: 22px; border-radius: 6px; cursor: pointer; font-size: 12px; line-height: 1; }
+  .prec-btn:hover { border-color: var(--accent); }
+
+  .list { flex: 1; overflow-y: auto; padding: 0 12px 14px; }
+  .row {
+    display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 10px; cursor: pointer;
+    animation: pop 160ms ease-out; transition: background 120ms;
+  }
+  .row:hover { background: #141414; }
+  .row.from { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+  .row .star { color: var(--text-faint); font-size: 13px; opacity: 0; transition: opacity 130ms; cursor: pointer; padding: 2px 4px; }
+  .row:hover .star { opacity: 1; }
+  .row .star.on { opacity: 1; color: #fbbf24; }
+  .u-name { flex: 1; min-width: 0; }
+  .u-label { font-size: 13.5px; }
+  .u-sym { font-size: 11px; color: var(--text-faint); }
+  .u-val { font-size: 16px; font-variant-numeric: tabular-nums; text-align: right; }
+  .row.from .u-val { color: var(--accent); font-weight: 600; }
+  @keyframes pop { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .group-label { padding: 10px 8px 3px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: var(--text-faint); text-transform: uppercase; }
 </style>
 </head>
 <body>
-  <header><h1>📐 Unit Converter</h1></header>
   <div class="cats" id="cats"></div>
-  <div class="body">
-    <div class="row">
-      <label>From</label>
-      <div class="field">
-        <input id="inA" type="number" value="1" />
-        <select id="selA"></select>
-      </div>
+  <div class="input-zone">
+    <div class="input-row">
+      <input id="amount" type="number" value="1" step="any" />
+      <select id="from-unit"></select>
     </div>
-    <button class="swap" id="swap" title="Swap">⇅</button>
-    <div class="row">
-      <label>To</label>
-      <div class="field">
-        <input id="inB" type="number" />
-        <select id="selB"></select>
+    <div class="sub-row">
+      <input id="unit-search" placeholder="Filter units…" />
+      <div class="precision">
+        <button class="prec-btn" id="prec-minus">−</button>
+        <span id="prec-label">4 digits</span>
+        <button class="prec-btn" id="prec-plus">+</button>
       </div>
     </div>
   </div>
+  <div class="list" id="list"></div>
 
 <script>
 const MiniOS = (() => {
@@ -78,77 +101,168 @@ const MiniOS = (() => {
   return { ready(cb){ readyCb = cb; if (currentData !== null) cb(currentData); else setTimeout(() => { if (currentData === null && readyCb) { currentData = false; readyCb(null); } }, 400); }, save(d){ parent.postMessage({ type: "minios:save", data: d }, "*"); } };
 })();
 
-// Linear units are stored as factor-to-base. Temperature handled specially.
+/* Units: factor to base unit; temperature handled specially. */
 const CATS = {
-  Length: { base: "m", units: { m: 1, km: 1000, cm: 0.01, mm: 0.001, mi: 1609.344, yd: 0.9144, ft: 0.3048, in: 0.0254 } },
-  Mass: { base: "kg", units: { kg: 1, g: 0.001, mg: 1e-6, t: 1000, lb: 0.45359237, oz: 0.0283495 } },
-  Temperature: { special: "temp", units: { "°C": 1, "°F": 1, K: 1 } },
-  Data: { base: "B", units: { B: 1, KB: 1024, MB: 1024 ** 2, GB: 1024 ** 3, TB: 1024 ** 4, bit: 0.125 } },
-  Speed: { base: "m/s", units: { "m/s": 1, "km/h": 0.277778, mph: 0.44704, knot: 0.514444 } },
-  Area: { base: "m²", units: { "m²": 1, "km²": 1e6, "cm²": 1e-4, ha: 1e4, "ft²": 0.092903, acre: 4046.86 } },
+  Length: { icon: "📏", units: [
+    ["Meter","m",1],["Kilometer","km",1000],["Centimeter","cm",0.01],["Millimeter","mm",0.001],
+    ["Mile","mi",1609.344],["Yard","yd",0.9144],["Foot","ft",0.3048],["Inch","in",0.0254],["Nautical mile","nmi",1852],
+  ]},
+  Mass: { icon: "⚖️", units: [
+    ["Kilogram","kg",1],["Gram","g",0.001],["Milligram","mg",1e-6],["Tonne","t",1000],
+    ["Pound","lb",0.45359237],["Ounce","oz",0.0283495],["Stone","st",6.35029],
+  ]},
+  Temperature: { icon: "🌡️", special: "temp", units: [["Celsius","°C"],["Fahrenheit","°F"],["Kelvin","K"]] },
+  Data: { icon: "💾", units: [
+    ["Byte","B",1],["Kilobyte","KB",1024],["Megabyte","MB",1024**2],["Gigabyte","GB",1024**3],
+    ["Terabyte","TB",1024**4],["Bit","bit",0.125],["Megabit","Mbit",1024**2/8],["Gigabit","Gbit",1024**3/8],
+  ]},
+  Speed: { icon: "🚀", units: [
+    ["Meters/second","m/s",1],["Kilometers/hour","km/h",1/3.6],["Miles/hour","mph",0.44704],
+    ["Knot","kn",0.514444],["Mach","Ma",340.29],
+  ]},
+  Area: { icon: "🗺️", units: [
+    ["Square meter","m²",1],["Square kilometer","km²",1e6],["Square centimeter","cm²",1e-4],
+    ["Hectare","ha",1e4],["Acre","ac",4046.86],["Square foot","ft²",0.092903],["Square mile","mi²",2.59e6],
+  ]},
+  Volume: { icon: "🧪", units: [
+    ["Liter","L",1],["Milliliter","mL",0.001],["Cubic meter","m³",1000],
+    ["US gallon","gal",3.78541],["US quart","qt",0.946353],["US cup","cup",0.24],["Fluid ounce","fl oz",0.0295735],
+  ]},
+  Time: { icon: "⏱️", units: [
+    ["Second","s",1],["Millisecond","ms",0.001],["Minute","min",60],["Hour","h",3600],
+    ["Day","d",86400],["Week","wk",604800],["Year","yr",31557600],
+  ]},
 };
 
 let cat = "Length";
+let fromSym = "m";
+let amount = 1;
+let precision = 4;
+let filter = "";
+let favs = {};   // { "Length:m": true }
+
 const catsEl = document.getElementById("cats");
-const selA = document.getElementById("selA"), selB = document.getElementById("selB");
-const inA = document.getElementById("inA"), inB = document.getElementById("inB");
+const listEl = document.getElementById("list");
+const amountEl = document.getElementById("amount");
+const fromEl = document.getElementById("from-unit");
 
-MiniOS.ready((data) => { if (data?.cat && CATS[data.cat]) cat = data.cat; buildCats(); loadCat(); });
+MiniOS.ready((data) => {
+  if (data) {
+    if (data.cat && CATS[data.cat]) cat = data.cat;
+    if (data.favs) favs = data.favs;
+    if (typeof data.precision === "number") precision = data.precision;
+    if (data.fromSym) fromSym = data.fromSym;
+    if (typeof data.amount === "number") amount = data.amount;
+  }
+  if (!CATS[cat].units.some((u) => u[1] === fromSym)) fromSym = CATS[cat].units[0][1];
+  amountEl.value = amount;
+  renderCats(); renderFrom(); renderList(); renderPrec();
+});
 
-function buildCats() {
+function persist() { MiniOS.save({ cat, favs, precision, fromSym, amount }); }
+
+function renderCats() {
   catsEl.innerHTML = "";
-  for (const name of Object.keys(CATS)) {
+  for (const [name, def] of Object.entries(CATS)) {
     const b = document.createElement("button");
-    b.className = "cat" + (name === cat ? " active" : ""); b.textContent = name;
-    b.onclick = () => { cat = name; MiniOS.save({ cat }); buildCats(); loadCat(); };
+    b.className = "cat" + (name === cat ? " active" : "");
+    b.innerHTML = `<span class="ic">${def.icon}</span>${name}`;
+    b.onclick = () => {
+      cat = name;
+      fromSym = CATS[cat].units[0][1];
+      filter = ""; document.getElementById("unit-search").value = "";
+      persist(); renderCats(); renderFrom(); renderList();
+    };
     catsEl.appendChild(b);
   }
 }
 
-function loadCat() {
-  const units = Object.keys(CATS[cat].units);
-  for (const sel of [selA, selB]) {
-    sel.innerHTML = units.map((u) => `<option>${u}</option>`).join("");
-  }
-  selA.value = units[0]; selB.value = units[1] || units[0];
-  convert("A");
+function renderFrom() {
+  fromEl.innerHTML = CATS[cat].units.map(([name, sym]) =>
+    `<option value="${sym}" ${sym === fromSym ? "selected" : ""}>${name} (${sym})</option>`).join("");
 }
+fromEl.onchange = () => { fromSym = fromEl.value; persist(); renderList(); };
 
-function toBase(v, unit) {
+/* Conversion */
+function toBase(v, sym) {
   if (CATS[cat].special === "temp") {
-    if (unit === "°C") return v; if (unit === "°F") return (v - 32) * 5 / 9; return v - 273.15;
+    if (sym === "°C") return v;
+    if (sym === "°F") return (v - 32) * 5 / 9;
+    return v - 273.15;
   }
-  return v * CATS[cat].units[unit];
+  const u = CATS[cat].units.find((x) => x[1] === sym);
+  return v * (u ? u[2] : 1);
 }
-function fromBase(c, unit) {
+function fromBase(c, sym) {
   if (CATS[cat].special === "temp") {
-    if (unit === "°C") return c; if (unit === "°F") return c * 9 / 5 + 32; return c + 273.15;
+    if (sym === "°C") return c;
+    if (sym === "°F") return c * 9 / 5 + 32;
+    return c + 273.15;
   }
-  return c / CATS[cat].units[unit];
+  const u = CATS[cat].units.find((x) => x[1] === sym);
+  return c / (u ? u[2] : 1);
 }
 function fmt(n) {
-  if (!isFinite(n)) return "";
-  return parseFloat(n.toPrecision(8)).toString();
+  if (!isFinite(n)) return "—";
+  const abs = Math.abs(n);
+  if (abs !== 0 && (abs >= 1e15 || abs < 1e-9)) return n.toExponential(Math.min(precision, 6));
+  return Number(n.toPrecision(15)).toLocaleString("en-GB", { maximumFractionDigits: precision });
 }
 
-function convert(from) {
-  if (from === "A") {
-    const c = toBase(parseFloat(inA.value) || 0, selA.value);
-    inB.value = fmt(fromBase(c, selB.value));
-  } else {
-    const c = toBase(parseFloat(inB.value) || 0, selB.value);
-    inA.value = fmt(fromBase(c, selA.value));
+/* List: every unit gets the live converted value */
+function renderList() {
+  const base = toBase(amount, fromSym);
+  const q = filter.toLowerCase();
+  const units = CATS[cat].units.filter(([name, sym]) =>
+    !q || name.toLowerCase().includes(q) || sym.toLowerCase().includes(q));
+
+  const favUnits = units.filter(([, sym]) => favs[cat + ":" + sym]);
+  const rest = units.filter(([, sym]) => !favs[cat + ":" + sym]);
+
+  listEl.innerHTML = "";
+  if (favUnits.length) {
+    listEl.insertAdjacentHTML("beforeend", '<div class="group-label">Favorites</div>');
+    favUnits.forEach(addRow);
+    if (rest.length) listEl.insertAdjacentHTML("beforeend", '<div class="group-label">All units</div>');
+  }
+  rest.forEach(addRow);
+
+  function addRow([name, sym]) {
+    const key = cat + ":" + sym;
+    const val = fromBase(base, sym);
+    const row = document.createElement("div");
+    row.className = "row" + (sym === fromSym ? " from" : "");
+    row.innerHTML = `
+      <span class="star ${favs[key] ? "on" : ""}" title="Favorite">${favs[key] ? "★" : "☆"}</span>
+      <div class="u-name"><div class="u-label">${name}</div><div class="u-sym">${sym}</div></div>
+      <div class="u-val">${fmt(val)}</div>`;
+    row.querySelector(".star").onclick = (e) => {
+      e.stopPropagation();
+      if (favs[key]) delete favs[key]; else favs[key] = true;
+      persist(); renderList();
+    };
+    // Tap a row to make it the input unit, keeping the shown value
+    row.onclick = () => {
+      amount = Number(val.toPrecision(12));
+      fromSym = sym;
+      amountEl.value = amount;
+      persist(); renderFrom(); renderList();
+    };
+    listEl.appendChild(row);
   }
 }
 
-inA.oninput = () => convert("A");
-inB.oninput = () => convert("B");
-selA.onchange = () => convert("A");
-selB.onchange = () => convert("A");
-document.getElementById("swap").onclick = () => {
-  const ua = selA.value; selA.value = selB.value; selB.value = ua;
-  convert("A");
+amountEl.oninput = () => {
+  amount = parseFloat(amountEl.value) || 0;
+  persist(); renderList();
 };
+
+document.getElementById("unit-search").oninput = (e) => { filter = e.target.value; renderList(); };
+
+/* Precision */
+function renderPrec() { document.getElementById("prec-label").textContent = precision + " digits"; }
+document.getElementById("prec-minus").onclick = () => { precision = Math.max(0, precision - 1); persist(); renderPrec(); renderList(); };
+document.getElementById("prec-plus").onclick = () => { precision = Math.min(10, precision + 1); persist(); renderPrec(); renderList(); };
 </script>
 </body>
 </html>

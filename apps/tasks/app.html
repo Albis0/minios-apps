@@ -8,160 +8,365 @@
   :root {
     --accent: #6366f1; --bg: #0a0a0a; --surface: #171717; --border: #262626;
     --text: #e5e5e5; --text-dim: #a3a3a3; --text-faint: #6b6b6b;
-    --p-high: #ef4444; --p-med: #f59e0b; --p-low: #10b981;
+    --p1: #ef4444; --p2: #f59e0b; --p3: #3b82f6;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { height: 100%; }
   body {
-    background: var(--bg); color: var(--text); height: 100%; display: flex; flex-direction: column;
+    background: var(--bg); color: var(--text); display: flex; height: 100%;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     -webkit-font-smoothing: antialiased; overflow: hidden;
   }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
-  header { padding: 16px 18px 10px; }
-  h1 { font-size: 18px; font-weight: 600; }
-  .sub { font-size: 12px; color: var(--text-faint); margin-top: 2px; }
+  /* ---- Sidebar ---- */
+  .sidebar { width: 200px; border-right: 1px solid var(--border); background: #0d0d0d; display: flex; flex-direction: column; padding: 10px 6px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 9px; padding: 6px 10px; border-radius: 8px; cursor: pointer;
+    font-size: 13px; color: var(--text-dim); margin-bottom: 1px; position: relative;
+  }
+  .nav-item:hover { background: #1a1a1a; }
+  .nav-item.active { background: var(--surface); color: var(--text); }
+  .nav-icon { width: 18px; text-align: center; font-size: 14px; }
+  .nav-count { margin-left: auto; font-size: 11px; color: var(--text-faint); }
+  .section-label { padding: 14px 12px 4px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: var(--text-faint); text-transform: uppercase; display: flex; justify-content: space-between; align-items: center; }
+  .add-proj { background: none; border: none; color: var(--text-faint); cursor: pointer; font-size: 14px; border-radius: 4px; padding: 0 4px; }
+  .add-proj:hover { color: var(--text); background: var(--surface); }
+  .ring { width: 16px; height: 16px; flex-shrink: 0; }
+  .ring circle.track { stroke: var(--border); }
+  .ring circle.fill { stroke: var(--accent); transition: stroke-dashoffset 300ms ease; }
 
-  .add { display: flex; gap: 8px; padding: 0 18px 10px; }
+  /* ---- Main ---- */
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  header { padding: 18px 22px 6px; }
+  h1 { font-size: 21px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+  .sub { font-size: 12px; color: var(--text-faint); margin-top: 2px; }
+  .quick-add { display: flex; gap: 8px; padding: 10px 22px; }
   #input {
-    flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-    padding: 9px 12px; color: var(--text); font-size: 14px; outline: none;
+    flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 9px 13px; color: var(--text); font-size: 14px; outline: none;
   }
   #input:focus { border-color: var(--accent); }
-  #prio {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-    color: var(--text); font-size: 13px; padding: 0 8px; outline: none; cursor: pointer;
-  }
-  .btn-add { border: none; border-radius: 8px; background: var(--accent); color: #fff; width: 40px; font-size: 18px; cursor: pointer; transition: filter 150ms; }
+  .btn-add { border: none; border-radius: 10px; background: var(--accent); color: #fff; width: 40px; font-size: 18px; cursor: pointer; transition: filter 150ms; }
   .btn-add:hover { filter: brightness(1.12); }
 
-  .filters { display: flex; gap: 6px; padding: 0 18px 8px; }
-  .filter { background: var(--surface); border: none; border-radius: 999px; color: var(--text-dim); font-size: 12px; padding: 5px 12px; cursor: pointer; transition: all 150ms; }
-  .filter.active { background: var(--accent); color: #fff; }
-
-  .list { flex: 1; overflow-y: auto; padding: 0 12px 12px; }
+  .list { flex: 1; overflow-y: auto; padding: 4px 16px 20px; }
+  .group-label { padding: 12px 6px 4px; font-size: 11px; font-weight: 600; color: var(--text-faint); }
   .task {
-    display: flex; align-items: center; gap: 11px; padding: 11px 12px; border-radius: 10px;
-    background: var(--surface); margin-bottom: 6px; animation: pop 200ms ease-out;
+    border-radius: 10px; background: transparent; margin-bottom: 1px; animation: pop 180ms ease-out;
+    transition: background 120ms;
   }
-  .task.removing { animation: fadeOut 180ms ease-in forwards; }
-  @keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-  @keyframes fadeOut { to { opacity: 0; transform: scale(0.96); height: 0; padding: 0; margin: 0; } }
+  .task:hover { background: #141414; }
+  .task.open { background: var(--surface); margin: 4px 0; }
+  .task.removing { animation: fadeOut 250ms ease-in forwards; }
+  @keyframes pop { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+  @keyframes fadeOut { to { opacity: 0; transform: translateX(20px); } }
+  .task-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; cursor: pointer; }
   .check {
-    width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--border); cursor: pointer;
-    display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 150ms;
+    width: 18px; height: 18px; border-radius: 6px; border: 1.5px solid var(--text-faint); cursor: pointer;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 140ms;
   }
+  .check:hover { border-color: var(--accent); }
   .task.done .check { background: var(--accent); border-color: var(--accent); }
-  .check svg { width: 12px; height: 12px; opacity: 0; transition: opacity 150ms; }
+  .check svg { width: 11px; height: 11px; opacity: 0; }
   .task.done .check svg { opacity: 1; }
-  .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-  .label { flex: 1; font-size: 14px; transition: color 200ms; }
-  .task.done .label { color: var(--text-faint); text-decoration: line-through; }
-  .del { background: none; border: none; color: var(--text-faint); cursor: pointer; opacity: 0; transition: opacity 150ms; font-size: 15px; }
-  .task:hover .del { opacity: 1; }
-  .del:hover { color: #f87171; }
-  .empty { text-align: center; color: var(--text-faint); padding: 40px 20px; font-size: 13px; }
-  .empty span { display: block; font-size: 36px; opacity: 0.4; margin-bottom: 8px; }
+  .task-title { flex: 1; font-size: 14px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .task.done .task-title { color: var(--text-faint); text-decoration: line-through; }
+  .flag { font-size: 11px; padding: 1px 4px; border-radius: 4px; }
+  .due-chip { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--surface); color: var(--text-dim); white-space: nowrap; }
+  .due-chip.overdue { color: #f87171; background: #3a141433; }
+  .due-chip.today { color: #fbbf24; }
+  .note-dot { color: var(--text-faint); font-size: 11px; }
+
+  .task-detail { padding: 0 12px 12px 38px; display: flex; flex-direction: column; gap: 8px; }
+  .task-detail textarea {
+    background: #101010; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+    color: var(--text-dim); font-size: 13px; font-family: inherit; resize: vertical; min-height: 54px; outline: none;
+  }
+  .task-detail textarea:focus { border-color: var(--accent); }
+  .detail-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .chip {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 999px; color: var(--text-dim);
+    font-size: 12px; padding: 4px 11px; cursor: pointer; transition: all 130ms;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--text); }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .chip.p1.on { background: var(--p1); border-color: var(--p1); }
+  .chip.p2.on { background: var(--p2); border-color: var(--p2); }
+  .chip.p3.on { background: var(--p3); border-color: var(--p3); }
+  .chip input[type="date"] { background: none; border: none; color: inherit; font: inherit; outline: none; width: 110px; }
+  .del-task { margin-left: auto; background: none; border: none; color: var(--text-faint); font-size: 12px; cursor: pointer; padding: 4px 8px; border-radius: 6px; }
+  .del-task:hover { background: #3a1414; color: #f87171; }
+
+  .empty { text-align: center; color: var(--text-faint); padding: 48px 20px; font-size: 13px; }
+  .empty span { display: block; font-size: 40px; opacity: 0.4; margin-bottom: 10px; }
 </style>
 </head>
 <body>
-  <header>
-    <h1>Tasks</h1>
-    <div class="sub" id="counter">Nothing yet</div>
-  </header>
-  <div class="add">
-    <input id="input" placeholder="Add a task…" />
-    <select id="prio">
-      <option value="low">Low</option>
-      <option value="med" selected>Medium</option>
-      <option value="high">High</option>
-    </select>
-    <button class="btn-add" id="addBtn">+</button>
+  <div class="sidebar" id="sidebar"></div>
+  <div class="main">
+    <header>
+      <h1 id="view-title"></h1>
+      <div class="sub" id="view-sub"></div>
+    </header>
+    <div class="quick-add">
+      <input id="input" placeholder="Add a task — press Enter" />
+      <button class="btn-add" id="addBtn">+</button>
+    </div>
+    <div class="list" id="list"></div>
   </div>
-  <div class="filters">
-    <button class="filter active" data-f="all">All</button>
-    <button class="filter" data-f="active">Active</button>
-    <button class="filter" data-f="done">Done</button>
-  </div>
-  <div class="list" id="list"></div>
 
 <script>
 const MiniOS = (() => {
-  let readyCb = null, themeCb = null, currentData = null;
+  let readyCb = null, currentData = null;
   window.addEventListener("message", (e) => {
     const m = e.data; if (!m || typeof m !== "object") return;
     if (m.type === "minios:init") { currentData = m.data ?? null; applyAccent(m.accent); if (readyCb) readyCb(currentData); }
-    else if (m.type === "minios:theme") { applyAccent(m.accent); if (themeCb) themeCb(m.accent); }
+    else if (m.type === "minios:theme") { applyAccent(m.accent); }
   });
   function applyAccent(a) { if (a) document.documentElement.style.setProperty("--accent", a); }
   parent.postMessage({ type: "minios:ready" }, "*");
-  return { ready(cb){ readyCb = cb; if (currentData !== null) cb(currentData); else setTimeout(() => { if (currentData === null && readyCb) { currentData = false; readyCb(null); } }, 400); }, save(d){ parent.postMessage({ type: "minios:save", data: d }, "*"); }, onTheme(cb){ themeCb = cb; } };
+  return { ready(cb){ readyCb = cb; if (currentData !== null) cb(currentData); else setTimeout(() => { if (currentData === null && readyCb) { currentData = false; readyCb(null); } }, 400); }, save(d){ parent.postMessage({ type: "minios:save", data: d }, "*"); } };
 })();
 
-let tasks = [];  // { id, text, prio, done }
-let filter = "all";
-const PCOLOR = { high: "var(--p-high)", med: "var(--p-med)", low: "var(--p-low)" };
+/* ---- State ---- */
+const uid = () => crypto.randomUUID();
+const PROJECT_COLORS = ["#6366f1","#10b981","#f59e0b","#ec4899","#06b6d4","#8b5cf6"];
 
+let projects = [];   // { id, name, color }
+let tasks = [];      // { id, title, notes, due(YYYY-MM-DD|null), prio(0-3), done, project(id|null), created, completedAt }
+let view = "today";  // today | upcoming | anytime | logbook | <projectId>
+let openTaskId = null;
+
+const sidebarEl = document.getElementById("sidebar");
 const listEl = document.getElementById("list");
 const inputEl = document.getElementById("input");
-const prioEl = document.getElementById("prio");
-const counterEl = document.getElementById("counter");
 
-MiniOS.ready((data) => { tasks = Array.isArray(data?.tasks) ? data.tasks : []; render(); });
-function persist() { MiniOS.save({ tasks }); }
+MiniOS.ready((data) => {
+  if (data && Array.isArray(data.tasks) && data.projects) {
+    tasks = data.tasks; projects = data.projects;
+  } else if (data && Array.isArray(data.tasks)) {
+    // v1 → v2 migration: {id,text,prio,done} → richer shape
+    const prioMap = { high: 1, med: 2, low: 3 };
+    tasks = data.tasks.map((t) => ({
+      id: t.id || uid(), title: t.text || "", notes: "",
+      due: null, prio: prioMap[t.prio] ?? 0, done: !!t.done,
+      project: null, created: Date.now(), completedAt: t.done ? Date.now() : null,
+    }));
+    persist();
+  }
+  render();
+});
+function persist() { MiniOS.save({ tasks, projects }); }
 
+/* ---- Date helpers ---- */
+function todayStr() { const d = new Date(); return d.toISOString().slice(0, 10); }
+function fmtDue(due) {
+  const t = todayStr();
+  if (due === t) return "Today";
+  const dt = new Date(due + "T00:00:00");
+  const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+  if (due === tomorrow.toISOString().slice(0, 10)) return "Tomorrow";
+  return dt.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+}
+
+/* ---- Views ---- */
+const SMART_VIEWS = [
+  { id: "today", name: "Today", icon: "★", filter: (t) => !t.done && t.due && t.due <= todayStr() },
+  { id: "upcoming", name: "Upcoming", icon: "📅", filter: (t) => !t.done && t.due && t.due > todayStr() },
+  { id: "anytime", name: "Anytime", icon: "☰", filter: (t) => !t.done && !t.due },
+  { id: "logbook", name: "Logbook", icon: "✓", filter: (t) => t.done },
+];
+
+function currentTasks() {
+  const sv = SMART_VIEWS.find((v) => v.id === view);
+  if (sv) return tasks.filter(sv.filter);
+  return tasks.filter((t) => t.project === view && !t.done);
+}
+
+/* ---- Sidebar ---- */
+function renderSidebar() {
+  sidebarEl.innerHTML = "";
+  for (const v of SMART_VIEWS) {
+    const count = tasks.filter(v.filter).length;
+    const div = document.createElement("div");
+    div.className = "nav-item" + (view === v.id ? " active" : "");
+    div.innerHTML = `<span class="nav-icon">${v.icon}</span>${v.name}<span class="nav-count">${count || ""}</span>`;
+    div.onclick = () => { view = v.id; openTaskId = null; render(); };
+    sidebarEl.appendChild(div);
+  }
+  const label = document.createElement("div");
+  label.className = "section-label";
+  label.innerHTML = `Projects <button class="add-proj" title="New project">+</button>`;
+  label.querySelector("button").onclick = () => {
+    const name = prompt("Project name:");
+    if (!name || !name.trim()) return;
+    const p = { id: uid(), name: name.trim(), color: PROJECT_COLORS[projects.length % PROJECT_COLORS.length] };
+    projects.push(p); view = p.id; persist(); render();
+  };
+  sidebarEl.appendChild(label);
+
+  for (const p of projects) {
+    const all = tasks.filter((t) => t.project === p.id);
+    const done = all.filter((t) => t.done).length;
+    const pct = all.length ? done / all.length : 0;
+    const r = 6, c = 2 * Math.PI * r;
+    const div = document.createElement("div");
+    div.className = "nav-item" + (view === p.id ? " active" : "");
+    div.innerHTML = `
+      <svg class="ring" viewBox="0 0 16 16">
+        <circle class="track" cx="8" cy="8" r="${r}" fill="none" stroke-width="2"/>
+        <circle class="fill" cx="8" cy="8" r="${r}" fill="none" stroke-width="2"
+          stroke="${p.color}" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - pct)}"
+          transform="rotate(-90 8 8)" stroke-linecap="round"/>
+      </svg>
+      <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</span>
+      <span class="nav-count">${all.length - done || ""}</span>`;
+    div.onclick = () => { view = p.id; openTaskId = null; render(); };
+    div.oncontextmenu = (e) => {
+      e.preventDefault();
+      if (confirm(`Delete project "${p.name}"? Its tasks move to Anytime.`)) {
+        tasks.forEach((t) => { if (t.project === p.id) t.project = null; });
+        projects = projects.filter((x) => x.id !== p.id);
+        if (view === p.id) view = "anytime";
+        persist(); render();
+      }
+    };
+    sidebarEl.appendChild(div);
+  }
+}
+
+/* ---- Main list ---- */
+function render() {
+  renderSidebar();
+  const sv = SMART_VIEWS.find((v) => v.id === view);
+  const proj = projects.find((p) => p.id === view);
+  document.getElementById("view-title").innerHTML = sv
+    ? `<span>${sv.icon}</span> ${sv.name}`
+    : `<span style="color:${proj?.color}">●</span> ${esc(proj?.name ?? "")}`;
+
+  const items = currentTasks();
+  const active = tasks.filter((t) => !t.done).length;
+  document.getElementById("view-sub").textContent =
+    view === "logbook" ? `${items.length} completed` : `${items.length} in this view · ${active} active total`;
+
+  inputEl.placeholder = view === "logbook" ? "Adding goes to Anytime…" : "Add a task — press Enter";
+
+  listEl.innerHTML = "";
+  if (items.length === 0) {
+    listEl.innerHTML = `<div class="empty"><span>${sv?.icon ?? "●"}</span>${
+      view === "logbook" ? "Nothing completed yet" : "All clear — enjoy the calm"
+    }</div>`;
+    return;
+  }
+
+  if (view === "upcoming") {
+    // group by due date
+    const groups = {};
+    for (const t of items.sort((a, b) => a.due.localeCompare(b.due))) {
+      (groups[t.due] ||= []).push(t);
+    }
+    for (const [due, group] of Object.entries(groups)) {
+      listEl.insertAdjacentHTML("beforeend", `<div class="group-label">${fmtDue(due)}</div>`);
+      group.forEach((t) => listEl.appendChild(renderTask(t)));
+    }
+  } else {
+    const sorted = [...items].sort((a, b) =>
+      view === "logbook" ? (b.completedAt || 0) - (a.completedAt || 0) : (a.prio || 9) - (b.prio || 9));
+    sorted.forEach((t) => listEl.appendChild(renderTask(t)));
+  }
+}
+
+function renderTask(t) {
+  const div = document.createElement("div");
+  div.className = "task" + (t.done ? " done" : "") + (openTaskId === t.id ? " open" : "");
+  div.dataset.id = t.id;
+
+  const row = document.createElement("div");
+  row.className = "task-row";
+  const dueChip = t.due
+    ? `<span class="due-chip ${t.due < todayStr() && !t.done ? "overdue" : t.due === todayStr() ? "today" : ""}">${fmtDue(t.due)}</span>`
+    : "";
+  const flag = t.prio ? `<span class="flag" style="color:var(--p${t.prio})">⚑</span>` : "";
+  const noteDot = t.notes ? `<span class="note-dot">≡</span>` : "";
+  row.innerHTML = `
+    <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5"><path d="M5 13l4 4L19 7"/></svg></div>
+    <span class="task-title">${esc(t.title)}</span>${noteDot}${flag}${dueChip}`;
+  row.querySelector(".check").onclick = (e) => { e.stopPropagation(); toggleDone(t); };
+  row.onclick = () => { openTaskId = openTaskId === t.id ? null : t.id; render(); };
+  div.appendChild(row);
+
+  if (openTaskId === t.id) {
+    const detail = document.createElement("div");
+    detail.className = "task-detail";
+    detail.innerHTML = `
+      <textarea placeholder="Notes…">${esc(t.notes)}</textarea>
+      <div class="detail-row">
+        <span class="chip ${t.due === todayStr() ? "on" : ""}" data-due="today">Today</span>
+        <span class="chip" data-due="tomorrow">Tomorrow</span>
+        <label class="chip ${t.due && t.due !== todayStr() ? "on" : ""}"><input type="date" value="${t.due ?? ""}" /></label>
+        ${t.due ? '<span class="chip" data-due="clear">✕ date</span>' : ""}
+        <span style="width:8px"></span>
+        <span class="chip p1 ${t.prio === 1 ? "on" : ""}" data-prio="1">⚑ High</span>
+        <span class="chip p2 ${t.prio === 2 ? "on" : ""}" data-prio="2">⚑ Med</span>
+        <span class="chip p3 ${t.prio === 3 ? "on" : ""}" data-prio="3">⚑ Low</span>
+        <button class="del-task">Delete</button>
+      </div>`;
+    const ta = detail.querySelector("textarea");
+    ta.oninput = () => { t.notes = ta.value; persist(); };
+    ta.onclick = (e) => e.stopPropagation();
+    detail.querySelectorAll("[data-due]").forEach((c) => {
+      c.onclick = () => {
+        if (c.dataset.due === "today") t.due = todayStr();
+        else if (c.dataset.due === "tomorrow") { const d = new Date(); d.setDate(d.getDate() + 1); t.due = d.toISOString().slice(0, 10); }
+        else t.due = null;
+        persist(); render();
+      };
+    });
+    const dateInput = detail.querySelector('input[type="date"]');
+    dateInput.onchange = () => { t.due = dateInput.value || null; persist(); render(); };
+    dateInput.onclick = (e) => e.stopPropagation();
+    detail.querySelectorAll("[data-prio]").forEach((c) => {
+      c.onclick = () => { const p = Number(c.dataset.prio); t.prio = t.prio === p ? 0 : p; persist(); render(); };
+    });
+    detail.querySelector(".del-task").onclick = () => {
+      tasks = tasks.filter((x) => x.id !== t.id);
+      openTaskId = null; persist(); render();
+    };
+    div.appendChild(detail);
+  }
+  return div;
+}
+
+function toggleDone(t) {
+  const el = listEl.querySelector(`[data-id="${t.id}"]`);
+  t.done = !t.done;
+  t.completedAt = t.done ? Date.now() : null;
+  persist();
+  if (t.done && view !== "logbook" && el) {
+    el.classList.add("removing");
+    setTimeout(render, 240);
+  } else render();
+}
+
+/* ---- Quick add ---- */
 function addTask() {
-  const text = inputEl.value.trim();
-  if (!text) return;
-  tasks.unshift({ id: crypto.randomUUID(), text, prio: prioEl.value, done: false });
+  const title = inputEl.value.trim();
+  if (!title) return;
+  const t = {
+    id: uid(), title, notes: "", prio: 0, done: false, completedAt: null, created: Date.now(),
+    due: view === "today" ? todayStr() : null,
+    project: projects.some((p) => p.id === view) ? view : null,
+  };
+  if (view === "upcoming") { const d = new Date(); d.setDate(d.getDate() + 1); t.due = d.toISOString().slice(0, 10); }
+  tasks.unshift(t);
   inputEl.value = "";
   persist(); render();
 }
-
-function toggle(id) {
-  const t = tasks.find((x) => x.id === id);
-  if (t) { t.done = !t.done; persist(); render(); }
-}
-
-function remove(id) {
-  const el = listEl.querySelector(`[data-id="${id}"]`);
-  const finish = () => { tasks = tasks.filter((x) => x.id !== id); persist(); render(); };
-  if (el) { el.classList.add("removing"); setTimeout(finish, 180); } else finish();
-}
-
-function render() {
-  const active = tasks.filter((t) => !t.done).length;
-  counterEl.textContent = tasks.length ? `${active} active · ${tasks.length - active} done` : "Nothing yet";
-
-  const shown = tasks.filter((t) => filter === "all" || (filter === "active" ? !t.done : t.done));
-  listEl.innerHTML = "";
-  if (shown.length === 0) {
-    listEl.innerHTML = `<div class="empty"><span>✅</span>${tasks.length ? "No tasks in this view" : "No tasks yet — add one above"}</div>`;
-    return;
-  }
-  for (const t of shown) {
-    const div = document.createElement("div");
-    div.className = "task" + (t.done ? " done" : "");
-    div.dataset.id = t.id;
-    div.innerHTML = `
-      <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
-      <div class="dot" style="background:${PCOLOR[t.prio]}"></div>
-      <div class="label">${esc(t.text)}</div>
-      <button class="del">✕</button>`;
-    div.querySelector(".check").onclick = () => toggle(t.id);
-    div.querySelector(".del").onclick = () => remove(t.id);
-    listEl.appendChild(div);
-  }
-}
-
-function esc(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
-
 document.getElementById("addBtn").onclick = addTask;
 inputEl.addEventListener("keydown", (e) => { if (e.key === "Enter") addTask(); });
-document.querySelectorAll(".filter").forEach((b) => {
-  b.onclick = () => { filter = b.dataset.f; document.querySelectorAll(".filter").forEach((x) => x.classList.toggle("active", x === b)); render(); };
-});
+
+function esc(s) { const d = document.createElement("div"); d.textContent = s ?? ""; return d.innerHTML; }
 </script>
 </body>
 </html>

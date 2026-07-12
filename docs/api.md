@@ -59,6 +59,26 @@ shell → app  : { type: "minios:theme", accent: "#hex" }   // on accent change
   your app.
 - There is no cloud sync for app data (yet). Keep it local-first.
 
+## Copying to the clipboard
+
+The sandbox may block `navigator.clipboard` (it needs a secure, same-origin
+context). Use a **fallback chain** so copy still works everywhere:
+
+```js
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch {}
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand("copy"); ta.remove(); return ok;
+  } catch { return false; }
+}
+```
+
+The built-in apps (Password Generator, JSON Studio, Color Studio) all use this
+pattern — copy the helper verbatim.
+
 ## Not available in v1
 
 File access, notifications, inter-app messaging, and window control are **not**

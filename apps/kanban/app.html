@@ -18,37 +18,104 @@
   }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
-  header { padding: 14px 16px 10px; }
-  h1 { font-size: 18px; font-weight: 600; }
-
-  .board { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 12px 12px; min-height: 0; }
-  .col { background: #0d0d0d; border: 1px solid var(--border); border-radius: 12px; display: flex; flex-direction: column; min-height: 0; transition: border-color 150ms, background 150ms; }
-  .col.drag-over { border-color: var(--accent); background: #111318; }
-  .col-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 8px; }
-  .col-title { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
-  .col-dot { width: 8px; height: 8px; border-radius: 50%; }
-  .count { font-size: 11px; color: var(--text-faint); background: var(--surface); border-radius: 999px; padding: 2px 8px; }
-  .cards { flex: 1; overflow-y: auto; padding: 4px 10px 10px; }
-  .card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
-    margin-bottom: 8px; font-size: 13px; cursor: grab; animation: pop 180ms ease-out; position: relative;
+  /* Top bar: board switcher */
+  .topbar { display: flex; align-items: center; gap: 8px; padding: 12px 16px 10px; }
+  h1 { font-size: 16px; font-weight: 700; margin-right: 6px; }
+  .board-tab {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 999px; color: var(--text-dim);
+    font-size: 12px; padding: 5px 13px; cursor: pointer; transition: all 130ms; white-space: nowrap;
   }
-  .card:active { cursor: grabbing; }
-  .card.dragging { opacity: 0.4; }
-  @keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-  .card .x { position: absolute; top: 6px; right: 8px; color: var(--text-faint); cursor: pointer; opacity: 0; transition: opacity 150ms; font-size: 13px; }
-  .card:hover .x { opacity: 1; }
-  .card .x:hover { color: #f87171; }
+  .board-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .board-tab.add { border-style: dashed; }
+  .board-tab.add:hover { border-color: var(--accent); color: var(--text); }
+  .topbar-scroll { display: flex; gap: 6px; overflow-x: auto; flex: 1; padding-bottom: 2px; }
+  .board-del { background: none; border: none; color: var(--text-faint); font-size: 12px; cursor: pointer; padding: 4px 8px; border-radius: 6px; }
+  .board-del:hover { background: #3a1414; color: #f87171; }
+
+  /* Board */
+  .board { flex: 1; display: flex; gap: 10px; padding: 4px 14px 14px; overflow-x: auto; align-items: flex-start; min-height: 0; }
+  .col {
+    background: #0e0e0e; border: 1px solid var(--border); border-radius: 12px; width: 250px; flex-shrink: 0;
+    display: flex; flex-direction: column; max-height: 100%; transition: border-color 150ms;
+  }
+  .col.drag-over { border-color: var(--accent); }
+  .col-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px 6px; }
+  .col-title {
+    font-size: 13px; font-weight: 600; background: none; border: none; color: var(--text); outline: none;
+    flex: 1; font-family: inherit; min-width: 0; border-radius: 5px; padding: 2px 4px;
+  }
+  .col-title:focus { background: var(--surface); }
+  .count { font-size: 11px; color: var(--text-faint); background: var(--surface); border-radius: 999px; padding: 2px 8px; }
+  .col-del { background: none; border: none; color: var(--text-faint); cursor: pointer; font-size: 13px; border-radius: 4px; padding: 2px 5px; opacity: 0; transition: opacity 130ms; }
+  .col:hover .col-del { opacity: 1; }
+  .col-del:hover { color: #f87171; }
+  .cards { overflow-y: auto; padding: 4px 8px 8px; display: flex; flex-direction: column; gap: 7px; min-height: 30px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px;
+    font-size: 13px; cursor: pointer; animation: pop 160ms ease-out; position: relative;
+  }
+  .card:hover { border-color: #3a3a3a; }
+  .card.dragging { opacity: 0.35; }
+  @keyframes pop { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+  .card-labels { display: flex; gap: 4px; margin-bottom: 6px; }
+  .card-label { height: 5px; width: 28px; border-radius: 999px; }
+  .card-title { word-break: break-word; line-height: 1.4; }
+  .card-meta { display: flex; gap: 8px; margin-top: 7px; font-size: 11px; color: var(--text-faint); align-items: center; }
+  .card-due { padding: 1px 7px; border-radius: 999px; background: #101010; }
+  .card-due.overdue { color: #f87171; background: #3a141455; }
+  .drop-ph { height: 3px; border-radius: 999px; background: var(--accent); margin: 0 2px; }
+
   .add-card {
-    width: 100%; background: transparent; border: 1px dashed var(--border); border-radius: 10px;
-    color: var(--text-faint); padding: 8px; font-size: 13px; cursor: pointer; transition: all 150ms;
+    margin: 0 8px 8px; background: transparent; border: 1px dashed var(--border); border-radius: 10px;
+    color: var(--text-faint); padding: 8px; font-size: 13px; cursor: pointer; transition: all 150ms; flex-shrink: 0;
   }
   .add-card:hover { border-color: var(--accent); color: var(--text-dim); }
-  .add-input { width: 100%; background: var(--surface); border: 1px solid var(--accent); border-radius: 10px; padding: 9px 12px; color: var(--text); font-size: 13px; outline: none; font-family: inherit; resize: none; }
+  .add-input { margin: 0 8px 8px; background: var(--surface); border: 1px solid var(--accent); border-radius: 10px; padding: 9px 12px; color: var(--text); font-size: 13px; outline: none; font-family: inherit; resize: none; flex-shrink: 0; }
+  .add-list {
+    width: 250px; flex-shrink: 0; background: transparent; border: 1px dashed var(--border); border-radius: 12px;
+    color: var(--text-faint); padding: 12px; font-size: 13px; cursor: pointer; transition: all 150ms;
+  }
+  .add-list:hover { border-color: var(--accent); color: var(--text-dim); }
+
+  /* Card modal */
+  .modal-scrim { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 100; display: flex; align-items: center; justify-content: center; animation: fade 140ms ease-out; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  .modal {
+    background: #131313; border: 1px solid var(--border); border-radius: 14px; width: min(460px, 92vw);
+    max-height: 86vh; overflow-y: auto; padding: 18px; box-shadow: 0 24px 64px rgba(0,0,0,0.6); animation: rise 160ms ease-out;
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
+  .modal h2 { font-size: 15px; margin-bottom: 2px; }
+  #m-title {
+    width: 100%; background: none; border: none; outline: none; color: var(--text); font-size: 17px;
+    font-weight: 600; font-family: inherit; border-radius: 6px; padding: 4px 6px; margin-left: -6px;
+  }
+  #m-title:focus { background: var(--surface); }
+  .m-section { margin-top: 14px; }
+  .m-label { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; color: var(--text-faint); text-transform: uppercase; margin-bottom: 7px; }
+  .label-row { display: flex; gap: 6px; }
+  .label-swatch { width: 34px; height: 22px; border-radius: 6px; cursor: pointer; opacity: 0.45; transition: all 120ms; border: 2px solid transparent; }
+  .label-swatch.on { opacity: 1; border-color: #fff3; }
+  #m-desc {
+    width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 9px 11px; color: var(--text-dim); font-size: 13px; font-family: inherit; resize: vertical;
+    min-height: 70px; outline: none;
+  }
+  #m-desc:focus { border-color: var(--accent); }
+  #m-due { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; color: var(--text); padding: 6px 10px; font: inherit; font-size: 13px; outline: none; }
+  .m-footer { display: flex; justify-content: space-between; margin-top: 18px; }
+  .m-btn { border: none; border-radius: 8px; font-size: 13px; padding: 7px 14px; cursor: pointer; }
+  .m-close { background: var(--accent); color: #fff; }
+  .m-delete { background: transparent; color: #f87171; }
+  .m-delete:hover { background: #3a141455; }
 </style>
 </head>
 <body>
-  <header><h1>🗂️ Kanban</h1></header>
+  <div class="topbar">
+    <h1>🗂️ Kanban</h1>
+    <div class="topbar-scroll" id="board-tabs"></div>
+    <button class="board-del" id="board-del" title="Delete board">Delete board</button>
+  </div>
   <div class="board" id="board"></div>
 
 <script>
@@ -64,74 +131,306 @@ const MiniOS = (() => {
   return { ready(cb){ readyCb = cb; if (currentData !== null) cb(currentData); else setTimeout(() => { if (currentData === null && readyCb) { currentData = false; readyCb(null); } }, 400); }, save(d){ parent.postMessage({ type: "minios:save", data: d }, "*"); } };
 })();
 
-const COLS = [
-  { id: "todo", title: "To Do", color: "#f59e0b" },
-  { id: "doing", title: "Doing", color: "#6366f1" },
-  { id: "done", title: "Done", color: "#10b981" },
-];
+const uid = () => crypto.randomUUID();
+const LABEL_COLORS = ["#ef4444", "#f59e0b", "#10b981", "#3b82f6", "#8b5cf6", "#ec4899"];
 
-let cards = [];  // { id, text, col }
+let boards = [];      // { id, name, lists: [{id, name, cards: [{id,title,desc,labels:[],due}] }] }
+let activeBoardId = null;
+let drag = null;      // { cardId, fromListId }
+let modalCard = null; // { listId, cardId }
+
 const boardEl = document.getElementById("board");
-let dragId = null;
+const tabsEl = document.getElementById("board-tabs");
 
-MiniOS.ready((data) => { cards = Array.isArray(data?.cards) ? data.cards : []; render(); });
-function persist() { MiniOS.save({ cards }); }
-
-function render() {
-  boardEl.innerHTML = "";
-  for (const col of COLS) {
-    const colCards = cards.filter((c) => c.col === col.id);
-    const colEl = document.createElement("div");
-    colEl.className = "col"; colEl.dataset.col = col.id;
-    colEl.innerHTML = `
-      <div class="col-head">
-        <div class="col-title"><span class="col-dot" style="background:${col.color}"></span>${col.title}</div>
-        <span class="count">${colCards.length}</span>
-      </div>
-      <div class="cards"></div>`;
-    const cardsEl = colEl.querySelector(".cards");
-
-    for (const c of colCards) {
-      const cardEl = document.createElement("div");
-      cardEl.className = "card"; cardEl.draggable = true; cardEl.dataset.id = c.id;
-      cardEl.innerHTML = `<span class="x">✕</span>${esc(c.text)}`;
-      cardEl.querySelector(".x").onclick = (e) => { e.stopPropagation(); cards = cards.filter((x) => x.id !== c.id); persist(); render(); };
-      cardEl.addEventListener("dragstart", () => { dragId = c.id; cardEl.classList.add("dragging"); });
-      cardEl.addEventListener("dragend", () => cardEl.classList.remove("dragging"));
-      cardsEl.appendChild(cardEl);
-    }
-
-    const addBtn = document.createElement("button");
-    addBtn.className = "add-card"; addBtn.textContent = "+ Add card";
-    addBtn.onclick = () => showInput(cardsEl, col.id, addBtn);
-    cardsEl.appendChild(addBtn);
-
-    colEl.addEventListener("dragover", (e) => { e.preventDefault(); colEl.classList.add("drag-over"); });
-    colEl.addEventListener("dragleave", () => colEl.classList.remove("drag-over"));
-    colEl.addEventListener("drop", (e) => {
-      e.preventDefault(); colEl.classList.remove("drag-over");
-      const c = cards.find((x) => x.id === dragId);
-      if (c && c.col !== col.id) { c.col = col.id; persist(); render(); }
-    });
-
-    boardEl.appendChild(colEl);
+MiniOS.ready((data) => {
+  if (data && Array.isArray(data.boards)) {
+    boards = data.boards;
+    activeBoardId = data.activeBoardId && boards.some((b) => b.id === data.activeBoardId)
+      ? data.activeBoardId : boards[0]?.id ?? null;
+  } else if (data && Array.isArray(data.cards)) {
+    // v1 → v2 migration: fixed 3 columns become one board
+    const colNames = { todo: "To Do", doing: "Doing", done: "Done" };
+    const lists = ["todo", "doing", "done"].map((colId) => ({
+      id: uid(), name: colNames[colId],
+      cards: data.cards.filter((c) => c.col === colId).map((c) => ({
+        id: c.id || uid(), title: c.text || "", desc: "", labels: [], due: null,
+      })),
+    }));
+    boards = [{ id: uid(), name: "My Board", lists }];
+    activeBoardId = boards[0].id;
+    persist();
   }
+  if (boards.length === 0) {
+    boards = [defaultBoard("My Board")];
+    activeBoardId = boards[0].id;
+  }
+  render();
+});
+
+function defaultBoard(name) {
+  return {
+    id: uid(), name,
+    lists: [
+      { id: uid(), name: "To Do", cards: [] },
+      { id: uid(), name: "Doing", cards: [] },
+      { id: uid(), name: "Done", cards: [] },
+    ],
+  };
 }
 
-function showInput(cardsEl, colId, addBtn) {
+function persist() { MiniOS.save({ boards, activeBoardId }); }
+function activeBoard() { return boards.find((b) => b.id === activeBoardId); }
+function todayStr() { return new Date().toISOString().slice(0, 10); }
+
+/* ---- Board tabs ---- */
+function renderTabs() {
+  tabsEl.innerHTML = "";
+  for (const b of boards) {
+    const tab = document.createElement("button");
+    tab.className = "board-tab" + (b.id === activeBoardId ? " active" : "");
+    tab.textContent = b.name;
+    tab.onclick = () => { activeBoardId = b.id; persist(); render(); };
+    tab.ondblclick = () => {
+      const name = prompt("Rename board:", b.name);
+      if (name && name.trim()) { b.name = name.trim(); persist(); render(); }
+    };
+    tabsEl.appendChild(tab);
+  }
+  const add = document.createElement("button");
+  add.className = "board-tab add";
+  add.textContent = "+ Board";
+  add.onclick = () => {
+    const name = prompt("Board name:");
+    if (!name || !name.trim()) return;
+    const b = defaultBoard(name.trim());
+    boards.push(b); activeBoardId = b.id; persist(); render();
+  };
+  tabsEl.appendChild(add);
+}
+
+document.getElementById("board-del").onclick = () => {
+  const b = activeBoard();
+  if (!b) return;
+  if (!confirm(`Delete board "${b.name}" and all its cards?`)) return;
+  boards = boards.filter((x) => x.id !== b.id);
+  if (boards.length === 0) boards = [defaultBoard("My Board")];
+  activeBoardId = boards[0].id;
+  persist(); render();
+};
+
+/* ---- Board render ---- */
+function render() {
+  renderTabs();
+  const b = activeBoard();
+  boardEl.innerHTML = "";
+  if (!b) return;
+
+  for (const list of b.lists) {
+    boardEl.appendChild(renderList(b, list));
+  }
+
+  const addList = document.createElement("button");
+  addList.className = "add-list";
+  addList.textContent = "+ Add list";
+  addList.onclick = () => {
+    b.lists.push({ id: uid(), name: "New list", cards: [] });
+    persist(); render();
+  };
+  boardEl.appendChild(addList);
+}
+
+function renderList(b, list) {
+  const colEl = document.createElement("div");
+  colEl.className = "col";
+  colEl.dataset.listId = list.id;
+
+  const head = document.createElement("div");
+  head.className = "col-head";
+  head.innerHTML = `
+    <input class="col-title" value="${escAttr(list.name)}" />
+    <span class="count">${list.cards.length}</span>
+    <button class="col-del" title="Delete list">✕</button>`;
+  const titleInput = head.querySelector(".col-title");
+  titleInput.onchange = () => { list.name = titleInput.value.trim() || list.name; persist(); };
+  titleInput.onkeydown = (e) => { if (e.key === "Enter") titleInput.blur(); };
+  head.querySelector(".col-del").onclick = () => {
+    if (list.cards.length && !confirm(`Delete list "${list.name}" with ${list.cards.length} cards?`)) return;
+    b.lists = b.lists.filter((l) => l.id !== list.id);
+    persist(); render();
+  };
+  colEl.appendChild(head);
+
+  const cardsEl = document.createElement("div");
+  cardsEl.className = "cards";
+  for (const card of list.cards) cardsEl.appendChild(renderCard(b, list, card));
+  colEl.appendChild(cardsEl);
+
+  const addBtn = document.createElement("button");
+  addBtn.className = "add-card";
+  addBtn.textContent = "+ Add card";
+  addBtn.onclick = () => showAddInput(colEl, addBtn, b, list);
+  colEl.appendChild(addBtn);
+
+  /* Drag & drop with position placeholder */
+  colEl.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    colEl.classList.add("drag-over");
+    positionPlaceholder(cardsEl, e.clientY);
+  });
+  colEl.addEventListener("dragleave", (e) => {
+    if (!colEl.contains(e.relatedTarget)) {
+      colEl.classList.remove("drag-over");
+      removePlaceholder();
+    }
+  });
+  colEl.addEventListener("drop", (e) => {
+    e.preventDefault();
+    colEl.classList.remove("drag-over");
+    if (!drag) return removePlaceholder();
+    const insertIdx = placeholderIndex(cardsEl);
+    removePlaceholder();
+    moveCard(b, drag, list.id, insertIdx);
+    drag = null;
+  });
+
+  return colEl;
+}
+
+function renderCard(b, list, card) {
+  const el = document.createElement("div");
+  el.className = "card";
+  el.draggable = true;
+  el.dataset.cardId = card.id;
+
+  const labels = card.labels?.length
+    ? `<div class="card-labels">${card.labels.map((i) => `<span class="card-label" style="background:${LABEL_COLORS[i]}"></span>`).join("")}</div>`
+    : "";
+  const meta = [];
+  if (card.due) meta.push(`<span class="card-due ${card.due < todayStr() ? "overdue" : ""}">📅 ${fmtDate(card.due)}</span>`);
+  if (card.desc) meta.push(`<span>≡</span>`);
+  el.innerHTML = `${labels}<div class="card-title">${esc(card.title)}</div>${
+    meta.length ? `<div class="card-meta">${meta.join("")}</div>` : ""}`;
+
+  el.onclick = () => openModal(b, list.id, card.id);
+  el.addEventListener("dragstart", (e) => {
+    drag = { cardId: card.id, fromListId: list.id };
+    el.classList.add("dragging");
+    e.dataTransfer.effectAllowed = "move";
+  });
+  el.addEventListener("dragend", () => { el.classList.remove("dragging"); removePlaceholder(); });
+  return el;
+}
+
+/* Placeholder helpers */
+function positionPlaceholder(cardsEl, y) {
+  removePlaceholder();
+  const ph = document.createElement("div");
+  ph.className = "drop-ph";
+  const cards = [...cardsEl.querySelectorAll(".card:not(.dragging)")];
+  const after = cards.find((c) => y < c.getBoundingClientRect().top + c.offsetHeight / 2);
+  if (after) cardsEl.insertBefore(ph, after);
+  else cardsEl.appendChild(ph);
+}
+function removePlaceholder() { document.querySelectorAll(".drop-ph").forEach((p) => p.remove()); }
+function placeholderIndex(cardsEl) {
+  const children = [...cardsEl.children].filter((c) => !c.classList.contains("dragging"));
+  return children.findIndex((c) => c.classList.contains("drop-ph"));
+}
+
+function moveCard(b, dragInfo, toListId, insertIdx) {
+  const fromList = b.lists.find((l) => l.id === dragInfo.fromListId);
+  const toList = b.lists.find((l) => l.id === toListId);
+  if (!fromList || !toList) return;
+  const idx = fromList.cards.findIndex((c) => c.id === dragInfo.cardId);
+  if (idx === -1) return;
+  const [card] = fromList.cards.splice(idx, 1);
+  const target = insertIdx === -1 ? toList.cards.length : insertIdx;
+  toList.cards.splice(Math.min(target, toList.cards.length), 0, card);
+  persist(); render();
+}
+
+/* ---- Add card inline ---- */
+function showAddInput(colEl, addBtn, b, list) {
   const ta = document.createElement("textarea");
-  ta.className = "add-input"; ta.rows = 2; ta.placeholder = "Card text… (Enter to add)";
+  ta.className = "add-input"; ta.rows = 2; ta.placeholder = "Card title… (Enter to add)";
   addBtn.replaceWith(ta); ta.focus();
+  let committed = false;
   const commit = () => {
-    const text = ta.value.trim();
-    if (text) { cards.push({ id: crypto.randomUUID(), text, col: colId }); persist(); }
+    if (committed) return;
+    committed = true;
+    const title = ta.value.trim();
+    if (title) { list.cards.push({ id: uid(), title, desc: "", labels: [], due: null }); persist(); }
     render();
   };
-  ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); commit(); } if (e.key === "Escape") render(); });
+  ta.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); commit(); }
+    if (e.key === "Escape") { committed = true; render(); }
+  });
   ta.addEventListener("blur", commit);
 }
 
-function esc(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+/* ---- Card modal ---- */
+function openModal(b, listId, cardId) {
+  const list = b.lists.find((l) => l.id === listId);
+  const card = list?.cards.find((c) => c.id === cardId);
+  if (!card) return;
+  modalCard = { listId, cardId };
+
+  const scrim = document.createElement("div");
+  scrim.className = "modal-scrim";
+  scrim.innerHTML = `
+    <div class="modal">
+      <input id="m-title" value="${escAttr(card.title)}" />
+      <div style="font-size:11px;color:var(--text-faint);margin-top:2px">in list <b>${esc(list.name)}</b></div>
+      <div class="m-section">
+        <div class="m-label">Labels</div>
+        <div class="label-row">${LABEL_COLORS.map((c, i) =>
+          `<span class="label-swatch ${card.labels?.includes(i) ? "on" : ""}" data-i="${i}" style="background:${c}"></span>`).join("")}</div>
+      </div>
+      <div class="m-section">
+        <div class="m-label">Due date</div>
+        <input type="date" id="m-due" value="${card.due ?? ""}" />
+      </div>
+      <div class="m-section">
+        <div class="m-label">Description</div>
+        <textarea id="m-desc" placeholder="Add details…">${esc(card.desc)}</textarea>
+      </div>
+      <div class="m-footer">
+        <button class="m-btn m-delete">Delete card</button>
+        <button class="m-btn m-close">Done</button>
+      </div>
+    </div>`;
+  document.body.appendChild(scrim);
+
+  const close = () => { scrim.remove(); modalCard = null; persist(); render(); };
+  scrim.onclick = (e) => { if (e.target === scrim) close(); };
+  scrim.querySelector(".m-close").onclick = close;
+  scrim.querySelector(".m-delete").onclick = () => {
+    list.cards = list.cards.filter((c) => c.id !== card.id);
+    close();
+  };
+  scrim.querySelector("#m-title").oninput = (e) => { card.title = e.target.value; };
+  scrim.querySelector("#m-desc").oninput = (e) => { card.desc = e.target.value; };
+  scrim.querySelector("#m-due").onchange = (e) => { card.due = e.target.value || null; };
+  scrim.querySelectorAll(".label-swatch").forEach((sw) => {
+    sw.onclick = () => {
+      const i = Number(sw.dataset.i);
+      card.labels = card.labels || [];
+      if (card.labels.includes(i)) card.labels = card.labels.filter((x) => x !== i);
+      else card.labels.push(i);
+      sw.classList.toggle("on");
+    };
+  });
+  window.addEventListener("keydown", function onEsc(e) {
+    if (e.key === "Escape") { close(); window.removeEventListener("keydown", onEsc); }
+  });
+}
+
+function fmtDate(d) {
+  return new Date(d + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+}
+function esc(s) { const d = document.createElement("div"); d.textContent = s ?? ""; return d.innerHTML; }
+function escAttr(s) { return String(s ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
 </script>
 </body>
 </html>
