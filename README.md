@@ -1,66 +1,63 @@
-# MiniOS App Store — Registry
+<div align="center">
 
-[MiniOS](https://github.com/Albis0/miniOS) masaüstü ortamının uygulama
-mağazası. Buradaki app'ler MiniOS'un App Store'unda listelenir, kullanıcı
-"Yükle" deyince indirilir ve MiniOS penceresi içinde çalışır.
+# 🛍️ MiniOS App Store
 
-## App nasıl yazılır?
+**The community app registry for [MiniOS](https://github.com/Albis0/miniOS)** — a
+single-window desktop environment that runs its own apps inside sandboxed windows.
 
-Bir MiniOS app'i = **tek, kendi kendine yeten HTML dosyası**. Framework
-serbest (vanilla, CDN'den React/Vue, ne istersen) — tek şart her şeyin tek
-dosyada olması (inline CSS/JS) veya CDN'den yüklenmesi.
+Apps here are **single, self-contained HTML files**. Users browse them in the
+MiniOS App Store, click **Install**, and the app is downloaded and runs in its own
+MiniOS window.
 
-1. [`template/app.html`](template/app.html)'i kopyala, kendi app'ini yaz.
-2. Tarayıcıda açıp test et — tarayıcıda çalışıyorsa MiniOS'ta da çalışır.
-3. `apps/<app-id>/app.html` olarak bu repoya ekle.
-4. [`registry.json`](registry.json)'a girdini ekle:
+</div>
 
-```json
-{
-  "id": "benim-appim",            // benzersiz, küçük harf, tire
-  "name": "Benim App'im",
-  "icon": "🎯",                    // tek emoji
-  "description": "Kısa açıklama.",
-  "category": "eğlence",           // "üretkenlik" | "eğlence" | "sistem"
-  "version": "1.0.0",              // güncelleme çıkarırken artır
-  "author": "github-kullanici-adin",
-  "entry": "apps/benim-appim/app.html",
-  "defaultSize": { "w": 480, "h": 540 },
-  "minSize": { "w": 360, "h": 420 }
-}
-```
+---
 
-5. **PR aç.** Merge edilince app mağazada belirir (raw.githubusercontent
-   ~5 dk cache'lediği için görünmesi birkaç dakika sürebilir).
+## 📦 What's in the store
 
-## Güncelleme çıkarmak
+| App | Category | Description |
+|-----|----------|-------------|
+| 📝 Notes | Productivity | Notebook with autosave, search and instant editing |
+| ✅ Tasks | Productivity | To-dos with priorities and active/done filters |
+| 🍅 Focus Timer | Productivity | Pomodoro timer with an animated progress ring |
+| 🗂️ Kanban | Productivity | Drag-and-drop board with To Do / Doing / Done |
+| ✍️ Markdown Pad | Productivity | Live split-pane Markdown editor + preview |
+| 📐 Unit Converter | Utilities | Length, mass, temperature, data, speed & area |
+| 🌍 World Clock | Utilities | Live clocks for cities around the world |
+| 🔑 Password Generator | Utilities | Strong passwords with a live strength meter |
+| 🎨 Color Studio | Utilities | Color picker with shades, tints & harmonies |
+| 🧩 JSON Studio | Developer | Format, minify, validate & explore JSON |
 
-`app.html`'ini değiştir + `registry.json`'daki `version`'ı artır → PR.
-Kurulu kullanıcılar mağazada **"Güncelle"** butonu görür.
+## 🚀 Build your own app
 
-## Bilmen gerekenler (sandbox)
+1. Read **[docs/getting-started.md](docs/getting-started.md)** — you'll have an
+   app running in about five minutes.
+2. Copy **[template/app.html](template/app.html)** and make it yours.
+3. Follow the **[design guidelines](docs/app-guidelines.md)** so your app feels
+   at home in MiniOS.
+4. Open a pull request (see **[CONTRIBUTING.md](CONTRIBUTING.md)**).
 
-App'in MiniOS içinde `sandbox="allow-scripts"` iframe'inde çalışır:
+## 📚 Documentation
 
-- ✅ JS, canvas, WebGL, ses, klavye/fare, `fetch` ile internet, CDN
-- ❌ Dosya sistemi, Tauri API'leri, MiniOS'un kendi verileri, `localStorage`
-  (opaque origin — sayfa kapanınca durum sıfırlanır; kalıcılık gerekiyorsa
-  şimdilik yok)
-- Pencere boyutu değişebilir → responsive tasarla (`100vw/100vh` dolu çalış)
+- **[Getting Started](docs/getting-started.md)** — your first app, step by step
+- **[App Guidelines](docs/app-guidelines.md)** — design system, tokens, animation & UX rules
+- **[App API](docs/api.md)** — the sandbox + `MiniOS.save()` / theme bridge
+- **[Publishing](docs/publishing.md)** — `registry.json` schema, versioning & updates
+- **[Contributing](CONTRIBUTING.md)** — PR workflow and review checklist
 
-## Tema köprüsü (opsiyonel)
+## 🎮 Note on games
 
-Kullanıcının vurgu rengine uymak istersen:
+The store currently focuses on **useful tools and productivity apps**. Games are
+not being accepted right now — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-```js
-window.addEventListener("message", (e) => {
-  if (e.data?.type === "minios-theme" && e.data.accent) {
-    document.documentElement.style.setProperty("--accent", e.data.accent);
-  }
-});
-```
+## 🔒 Safety
 
-## Örnek
+Every app runs inside a sandboxed `<iframe>` (`allow-scripts`, opaque origin). It
+**cannot** touch the user's files, the MiniOS shell, or other apps' data. It's as
+privileged as a normal web page — no more.
 
-[`apps/yilan/app.html`](apps/yilan/app.html) — canvas tabanlı yılan oyunu:
-klavye kontrolü, skor, tema köprüsü kullanımı. İyi bir başlangıç referansı.
+---
+
+<div align="center">
+<sub>MiniOS is a personal hobby project. Apps here are community-contributed.</sub>
+</div>

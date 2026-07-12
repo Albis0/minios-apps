@@ -1,16 +1,124 @@
 {
   "apps": [
     {
-      "id": "yilan",
-      "name": "Yılan",
-      "icon": "🐍",
-      "description": "Klasik yılan oyunu — ok tuşları veya WASD ile oyna.",
-      "category": "eğlence",
+      "id": "notes",
+      "name": "Notes",
+      "icon": "📝",
+      "description": "A notebook with autosave, instant search and a clean editor.",
+      "category": "productivity",
       "version": "1.0.0",
       "author": "Albis0",
-      "entry": "apps/yilan/app.html",
-      "defaultSize": { "w": 480, "h": 560 },
+      "entry": "apps/notes/app.html",
+      "defaultSize": { "w": 640, "h": 480 },
+      "minSize": { "w": 480, "h": 360 }
+    },
+    {
+      "id": "tasks",
+      "name": "Tasks",
+      "icon": "✅",
+      "description": "To-dos with priorities and active/done filters.",
+      "category": "productivity",
+      "version": "1.0.0",
+      "author": "Albis0",
+      "entry": "apps/tasks/app.html",
+      "defaultSize": { "w": 460, "h": 560 },
       "minSize": { "w": 360, "h": 440 }
+    },
+    {
+      "id": "focus-timer",
+      "name": "Focus Timer",
+      "icon": "🍅",
+      "description": "A Pomodoro timer with an animated progress ring and session stats.",
+      "category": "productivity",
+      "version": "1.0.0",
+      "author": "Albis0",
+      "entry": "apps/focus-timer/app.html",
+      "defaultSize": { "w": 400, "h": 560 },
+      "minSize": { "w": 360, "h": 520 }
+    },
+    {
+      "id": "kanban",
+      "name": "Kanban",
+      "icon": "🗂️",
+      "description": "A drag-and-drop board with To Do, Doing and Done columns.",
+      "category": "productivity",
+      "version": "1.0.0",
+      "author": "Albis0",
+      "entry": "apps/kanban/app.html",
+      "defaultSize": { "w": 780, "h": 520 },
+      "minSize": { "w": 560, "h": 400 }
+    },
+    {
+      "id": "markdown-pad",
+      "name": "Markdown Pad",
+      "icon": "✍️",
+      "description": "A live split-pane Markdown editor with instant preview.",
+      "category": "productivity",
+      "version": "1.0.0",
+      "author": "Albis0",
+      "entry": "apps/markdown-pad/app.html",
+      "defaultSize": { "w": 720, "h": 520 },
+      "minSize": { "w": 520, "h": 380 }
+    },
+    {
+      "id": "unit-converter",
+      "name": "Unit Converter",
+      "icon": "📐",
+      "description": "Convert length, mass, temperature, data, speed and area.",
+      "category": "utilities",
+      "version": "1.0.0",
+      "author": "Albis0",
+      "entry": "apps/unit-converter/app.html",
+      "defaultSize": { "w": 460, "h": 500 },
+      "minSize": { "w": 380, "h": 440 }
+    },
+    {
+      "id": "world-clock",
+      "name": "World Clock",
+      "icon": "🌍",
+      "description": "Live clocks for cities around the world with day/night hints.",
+      "category": "utilities",
+      "version": "1.0.0",
+      "author": "Albis0",
+      "entry": "apps/world-clock/app.html",
+      "defaultSize": { "w": 620, "h": 460 },
+      "minSize": { "w": 420, "h": 360 }
+    },
+    {
+      "id": "password-gen",
+      "name": "Password Generator",
+      "icon": "🔑",
+      "description": "Generate strong passwords with a live strength meter.",
+      "category": "utilities",
+      "version": "1.0.0",
+      "author": "Albis0",
+      "entry": "apps/password-gen/app.html",
+      "defaultSize": { "w": 420, "h": 620 },
+      "minSize": { "w": 360, "h": 520 }
+    },
+    {
+      "id": "color-studio",
+      "name": "Color Studio",
+      "icon": "🎨",
+      "description": "A color picker with shades, tints and harmony palettes.",
+      "category": "utilities",
+      "version": "1.0.0",
+      "author": "Albis0",
+      "entry": "apps/color-studio/app.html",
+      "defaultSize": { "w": 460, "h": 640 },
+      "minSize": { "w": 380, "h": 520 }
+    },
+    {
+      "id": "json-studio",
+      "name": "JSON Studio",
+      "icon": "🧩",
+      "description": "Format, minify, validate and explore JSON with a tree view.",
+      "category": "developer",
+      "version": "1.0.0",
+      "author": "Albis0",
+      "entry": "apps/json-studio/app.html",
+      "defaultSize": { "w": 760, "h": 540 },
+      "minSize": { "w": 520, "h": 380 }
     }
   ]
 }

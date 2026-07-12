@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Password Generator</title>
+<style>
+  :root {
+    --accent: #6366f1; --bg: #0a0a0a; --surface: #171717; --border: #262626;
+    --text: #e5e5e5; --text-dim: #a3a3a3; --text-faint: #6b6b6b;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg); color: var(--text); height: 100%; display: flex; flex-direction: column;
+    gap: 4px; padding: 18px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased; overflow-y: auto;
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  h1 { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+
+  .output {
+    display: flex; gap: 8px; margin-bottom: 8px;
+  }
+  #pw {
+    flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px 16px; color: var(--text); font-family: ui-monospace, Menlo, monospace; font-size: 17px;
+    outline: none; user-select: all; word-break: break-all;
+  }
+  .icon-btn {
+    border: 1px solid var(--border); background: var(--surface); border-radius: 10px; width: 46px;
+    color: var(--text-dim); font-size: 17px; cursor: pointer; transition: all 150ms;
+  }
+  .icon-btn:hover { border-color: var(--accent); color: var(--text); }
+
+  .meter { height: 6px; border-radius: 999px; background: var(--surface); overflow: hidden; margin-bottom: 4px; }
+  .meter-fill { height: 100%; width: 0; border-radius: 999px; transition: width 300ms ease, background 300ms ease; }
+  .strength { font-size: 12px; color: var(--text-faint); margin-bottom: 14px; }
+
+  .control { margin-bottom: 14px; }
+  .control-label { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-dim); margin-bottom: 6px; }
+  .control-label b { color: var(--text); font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+
+  .toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .toggle { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; cursor: pointer; font-size: 13px; user-select: none; }
+  .toggle input { accent-color: var(--accent); }
+
+  .gen { width: 100%; border: none; border-radius: 10px; background: var(--accent); color: #fff; padding: 12px; font-size: 15px; font-weight: 500; cursor: pointer; transition: filter 150ms; }
+  .gen:hover { filter: brightness(1.12); }
+
+  .history { margin-top: 16px; }
+  .history h2 { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .hist-item { font-family: ui-monospace, monospace; font-size: 12px; color: var(--text-dim); background: var(--surface); border-radius: 6px; padding: 7px 10px; margin-bottom: 4px; user-select: all; word-break: break-all; }
+</style>
+</head>
+<body>
+  <h1>🔑 Password Generator</h1>
+
+  <div class="output">
+    <div id="pw" tabindex="0"></div>
+    <button class="icon-btn" id="regen" title="Regenerate">↻</button>
+  </div>
+
+  <div class="meter"><div class="meter-fill" id="meter"></div></div>
+  <div class="strength" id="strength"></div>
+
+  <div class="control">
+    <div class="control-label">Length <b id="lenVal">16</b></div>
+    <input type="range" id="len" min="6" max="48" value="16" />
+  </div>
+
+  <div class="toggles">
+    <label class="toggle"><input type="checkbox" id="lower" checked> Lowercase</label>
+    <label class="toggle"><input type="checkbox" id="upper" checked> Uppercase</label>
+    <label class="toggle"><input type="checkbox" id="digits" checked> Digits</label>
+    <label class="toggle"><input type="checkbox" id="symbols" checked> Symbols</label>
+  </div>
+
+  <button class="gen" id="gen">Generate new password</button>
+
+  <div class="history">
+    <h2>Recent</h2>
+    <div id="hist"></div>
+  </div>
+
+<script>
+const MiniOS = (() => {
+  let readyCb = null, currentData = null;
+  window.addEventListener("message", (e) => {
+    const m = e.data; if (!m || typeof m !== "object") return;
+    if (m.type === "minios:init") { currentData = m.data ?? null; applyAccent(m.accent); if (readyCb) readyCb(currentData); }
+    else if (m.type === "minios:theme") { applyAccent(m.accent); }
+  });
+  function applyAccent(a) { if (a) document.documentElement.style.setProperty("--accent", a); }
+  parent.postMessage({ type: "minios:ready" }, "*");
+  return { ready(cb){ readyCb = cb; if (currentData !== null) cb(currentData); else setTimeout(() => { if (currentData === null && readyCb) { currentData = false; readyCb(null); } }, 400); }, save(d){ parent.postMessage({ type: "minios:save", data: d }, "*"); } };
+})();
+
+const SETS = {
+  lower: "abcdefghijklmnopqrstuvwxyz",
+  upper: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+  digits: "0123456789",
+  symbols: "!@#$%^&*()-_=+[]{};:,.<>?",
+};
+
+const el = (id) => document.getElementById(id);
+let history = [];
+
+MiniOS.ready((data) => { history = Array.isArray(data?.history) ? data.history.slice(0, 5) : []; renderHistory(); generate(false); });
+
+function activeSets() {
+  return Object.keys(SETS).filter((k) => el(k).checked);
+}
+
+function generate(record = true) {
+  const len = Number(el("len").value);
+  const sets = activeSets();
+  if (sets.length === 0) { el("lower").checked = true; sets.push("lower"); }
+  const pool = sets.map((k) => SETS[k]).join("");
+  const arr = new Uint32Array(len);
+  crypto.getRandomValues(arr);
+  let pw = "";
+  for (let i = 0; i < len; i++) pw += pool[arr[i] % pool.length];
+  el("pw").textContent = pw;
+  updateStrength(len, pool.length);
+  if (record) {
+    history.unshift(pw); history = history.slice(0, 5);
+    MiniOS.save({ history }); renderHistory();
+  }
+}
+
+function updateStrength(len, poolSize) {
+  const entropy = len * Math.log2(poolSize);
+  const pct = Math.min(100, (entropy / 100) * 100);
+  const fill = el("meter");
+  fill.style.width = pct + "%";
+  let color, label;
+  if (entropy < 40) { color = "#ef4444"; label = "Weak"; }
+  else if (entropy < 60) { color = "#f59e0b"; label = "Fair"; }
+  else if (entropy < 90) { color = "#10b981"; label = "Strong"; }
+  else { color = "#22d3ee"; label = "Excellent"; }
+  fill.style.background = color;
+  el("strength").textContent = `${label} · ~${Math.round(entropy)} bits of entropy`;
+}
+
+function renderHistory() {
+  el("hist").innerHTML = history.length
+    ? history.map((p) => `<div class="hist-item">${p.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</div>`).join("")
+    : `<div style="color:var(--text-faint);font-size:12px">Nothing yet</div>`;
+}
+
+el("len").oninput = () => { el("lenVal").textContent = el("len").value; generate(false); };
+Object.keys(SETS).forEach((k) => (el(k).onchange = () => generate(false)));
+el("gen").onclick = () => generate(true);
+el("regen").onclick = () => generate(true);
+</script>
+</body>
+</html>

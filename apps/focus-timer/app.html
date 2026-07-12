@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Focus Timer</title>
+<style>
+  :root {
+    --accent: #6366f1; --bg: #0a0a0a; --surface: #171717; --border: #262626;
+    --text: #e5e5e5; --text-dim: #a3a3a3; --text-faint: #6b6b6b;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg); color: var(--text); height: 100%; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 22px; padding: 20px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased; overflow: hidden;
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+  .mode { display: flex; gap: 6px; }
+  .mode button {
+    background: var(--surface); border: none; border-radius: 999px; color: var(--text-dim);
+    font-size: 12px; padding: 6px 14px; cursor: pointer; transition: all 150ms;
+  }
+  .mode button.active { background: var(--accent); color: #fff; }
+
+  .ring-wrap { position: relative; width: 220px; height: 220px; }
+  svg { transform: rotate(-90deg); }
+  .track { stroke: var(--surface); }
+  .prog { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+  .center {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 2px;
+  }
+  .time { font-size: 46px; font-weight: 300; font-variant-numeric: tabular-nums; }
+  .phase { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 1px; }
+
+  .controls { display: flex; gap: 10px; }
+  .controls button {
+    border: none; border-radius: 10px; font-size: 14px; padding: 10px 22px; cursor: pointer;
+    transition: all 150ms; background: var(--surface); color: var(--text);
+  }
+  .controls button:hover { background: #222; }
+  #startBtn { background: var(--accent); color: #fff; min-width: 96px; }
+  #startBtn:hover { filter: brightness(1.12); background: var(--accent); }
+
+  .stats { font-size: 12px; color: var(--text-faint); }
+  .stats b { color: var(--text-dim); }
+</style>
+</head>
+<body>
+  <div class="mode">
+    <button data-m="focus" class="active">Focus</button>
+    <button data-m="short">Short break</button>
+    <button data-m="long">Long break</button>
+  </div>
+
+  <div class="ring-wrap">
+    <svg width="220" height="220">
+      <circle class="track" cx="110" cy="110" r="100" fill="none" stroke-width="10" />
+      <circle class="prog" id="prog" cx="110" cy="110" r="100" fill="none" stroke-width="10"
+              stroke-dasharray="628.3" stroke-dashoffset="0" />
+    </svg>
+    <div class="center">
+      <div class="time" id="time">25:00</div>
+      <div class="phase" id="phase">Focus</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="startBtn">Start</button>
+    <button id="resetBtn">Reset</button>
+  </div>
+
+  <div class="stats" id="stats">Sessions today: <b>0</b></div>
+
+<script>
+const MiniOS = (() => {
+  let readyCb = null, themeCb = null, currentData = null;
+  window.addEventListener("message", (e) => {
+    const m = e.data; if (!m || typeof m !== "object") return;
+    if (m.type === "minios:init") { currentData = m.data ?? null; applyAccent(m.accent); if (readyCb) readyCb(currentData); }
+    else if (m.type === "minios:theme") { applyAccent(m.accent); }
+  });
+  function applyAccent(a) { if (a) document.documentElement.style.setProperty("--accent", a); }
+  parent.postMessage({ type: "minios:ready" }, "*");
+  return { ready(cb){ readyCb = cb; if (currentData !== null) cb(currentData); else setTimeout(() => { if (currentData === null && readyCb) { currentData = false; readyCb(null); } }, 400); }, save(d){ parent.postMessage({ type: "minios:save", data: d }, "*"); } };
+})();
+
+const DURATIONS = { focus: 25 * 60, short: 5 * 60, long: 15 * 60 };
+const LABELS = { focus: "Focus", short: "Short break", long: "Long break" };
+const CIRC = 628.3;
+
+let mode = "focus";
+let remaining = DURATIONS.focus;
+let running = false;
+let timer = null;
+let sessions = 0;
+let today = new Date().toDateString();
+
+const timeEl = document.getElementById("time");
+const phaseEl = document.getElementById("phase");
+const progEl = document.getElementById("prog");
+const startBtn = document.getElementById("startBtn");
+const statsEl = document.getElementById("stats");
+
+MiniOS.ready((data) => {
+  if (data && data.today === today) sessions = data.sessions ?? 0;
+  updateStats();
+});
+function persist() { MiniOS.save({ sessions, today }); }
+function updateStats() { statsEl.innerHTML = `Sessions today: <b>${sessions}</b>`; }
+
+function fmt(s) {
+  const m = Math.floor(s / 60), sec = s % 60;
+  return `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+}
+
+function render() {
+  timeEl.textContent = fmt(remaining);
+  phaseEl.textContent = LABELS[mode];
+  const frac = remaining / DURATIONS[mode];
+  progEl.style.strokeDashoffset = CIRC * (1 - frac);
+}
+
+function setMode(m) {
+  mode = m; remaining = DURATIONS[m]; stop();
+  document.querySelectorAll(".mode button").forEach((b) => b.classList.toggle("active", b.dataset.m === m));
+  render();
+}
+
+function tick() {
+  remaining--;
+  render();
+  if (remaining <= 0) {
+    stop();
+    beep();
+    if (mode === "focus") {
+      const d = new Date().toDateString();
+      if (d !== today) { today = d; sessions = 0; }
+      sessions++; persist(); updateStats();
+    }
+  }
+}
+
+function start() { if (running) return; running = true; startBtn.textContent = "Pause"; timer = setInterval(tick, 1000); }
+function stop() { running = false; startBtn.textContent = "Start"; clearInterval(timer); }
+
+function beep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
+    g.gain.setValueAtTime(0.001, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.3, ctx.currentTime + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+    o.start(); o.stop(ctx.currentTime + 0.6);
+  } catch {}
+}
+
+startBtn.onclick = () => (running ? stop() : start());
+document.getElementById("resetBtn").onclick = () => { stop(); remaining = DURATIONS[mode]; render(); };
+document.querySelectorAll(".mode button").forEach((b) => (b.onclick = () => setMode(b.dataset.m)));
+window.addEventListener("keydown", (e) => { if (e.key === " ") { e.preventDefault(); running ? stop() : start(); } });
+
+render();
+</script>
+</body>
+</html>

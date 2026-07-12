@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JSON Studio</title>
+<style>
+  :root {
+    --accent: #6366f1; --bg: #0a0a0a; --surface: #171717; --border: #262626;
+    --text: #e5e5e5; --text-dim: #a3a3a3; --text-faint: #6b6b6b;
+    --k: #7dd3fc; --s: #86efac; --n: #fca5a5; --b: #d8b4fe;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg); color: var(--text); height: 100%; display: flex; flex-direction: column;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased; overflow: hidden;
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+  .bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .bar h1 { font-size: 14px; font-weight: 600; margin-right: auto; }
+  .bar button {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px; color: var(--text-dim);
+    font-size: 12px; padding: 6px 11px; cursor: pointer; transition: all 150ms;
+  }
+  .bar button:hover { border-color: var(--accent); color: var(--text); }
+  .bar button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .split { flex: 1; display: flex; min-height: 0; }
+  #input {
+    flex: 1; border: none; outline: none; resize: none; background: var(--bg); color: var(--text);
+    padding: 14px 16px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px;
+    line-height: 1.55; border-right: 1px solid var(--border); tab-size: 2;
+  }
+  #output { flex: 1; overflow: auto; padding: 14px 16px; font-family: ui-monospace, monospace; font-size: 13px; line-height: 1.55; white-space: pre; }
+  .status { padding: 8px 14px; border-top: 1px solid var(--border); font-size: 12px; display: flex; gap: 14px; }
+  .ok { color: #86efac; } .err { color: #f87171; }
+  .dim { color: var(--text-faint); }
+
+  .tok-key { color: var(--k); } .tok-str { color: var(--s); } .tok-num { color: var(--n); } .tok-bool { color: var(--b); } .tok-null { color: var(--text-faint); }
+  .fold { cursor: pointer; user-select: none; }
+  .fold::before { content: "▾"; display: inline-block; width: 12px; color: var(--text-faint); transition: transform 120ms; }
+  .fold.collapsed::before { transform: rotate(-90deg); }
+  .collapsed + .block { display: none; }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <h1>🧩 JSON Studio</h1>
+    <button class="primary" id="format">Format</button>
+    <button id="minify">Minify</button>
+    <button id="validate">Validate</button>
+    <button id="sample">Sample</button>
+  </div>
+  <div class="split">
+    <textarea id="input" placeholder='Paste JSON here…' spellcheck="false"></textarea>
+    <div id="output"></div>
+  </div>
+  <div class="status">
+    <span id="statusMsg" class="dim">Ready</span>
+    <span id="size" class="dim"></span>
+  </div>
+
+<script>
+const MiniOS = (() => {
+  let readyCb = null, currentData = null;
+  window.addEventListener("message", (e) => {
+    const m = e.data; if (!m || typeof m !== "object") return;
+    if (m.type === "minios:init") { currentData = m.data ?? null; applyAccent(m.accent); if (readyCb) readyCb(currentData); }
+    else if (m.type === "minios:theme") { applyAccent(m.accent); }
+  });
+  function applyAccent(a) { if (a) document.documentElement.style.setProperty("--accent", a); }
+  parent.postMessage({ type: "minios:ready" }, "*");
+  return { ready(cb){ readyCb = cb; if (currentData !== null) cb(currentData); else setTimeout(() => { if (currentData === null && readyCb) { currentData = false; readyCb(null); } }, 400); }, save(d){ parent.postMessage({ type: "minios:save", data: d }, "*"); } };
+})();
+
+const input = document.getElementById("input");
+const output = document.getElementById("output");
+const statusMsg = document.getElementById("statusMsg");
+const sizeEl = document.getElementById("size");
+
+const SAMPLE = {
+  name: "MiniOS", version: "0.1.0", awesome: true,
+  apps: ["notes", "tasks", "kanban"],
+  meta: { author: "Albis0", stars: 42, url: null },
+};
+
+MiniOS.ready((data) => {
+  input.value = typeof data?.text === "string" ? data.text : JSON.stringify(SAMPLE, null, 2);
+  process();
+});
+
+function setStatus(msg, cls) { statusMsg.className = cls; statusMsg.textContent = msg; }
+
+function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+// Render JSON as collapsible, syntax-highlighted HTML
+function renderNode(value, indent) {
+  const pad = "  ".repeat(indent);
+  if (value === null) return `<span class="tok-null">null</span>`;
+  if (typeof value === "string") return `<span class="tok-str">"${esc(value)}"</span>`;
+  if (typeof value === "number") return `<span class="tok-num">${value}</span>`;
+  if (typeof value === "boolean") return `<span class="tok-bool">${value}</span>`;
+  if (Array.isArray(value)) {
+    if (value.length === 0) return "[]";
+    let html = `<span class="fold">[</span><span class="block">\n`;
+    html += value.map((v) => `${pad}  ${renderNode(v, indent + 1)}`).join(",\n");
+    html += `\n${pad}]</span>`;
+    return html;
+  }
+  const keys = Object.keys(value);
+  if (keys.length === 0) return "{}";
+  let html = `<span class="fold">{</span><span class="block">\n`;
+  html += keys.map((k) => `${pad}  <span class="tok-key">"${esc(k)}"</span>: ${renderNode(value[k], indent + 1)}`).join(",\n");
+  html += `\n${pad}}</span>`;
+  return html;
+}
+
+function process() {
+  const text = input.value.trim();
+  MiniOS.save({ text: input.value });
+  sizeEl.textContent = new Blob([input.value]).size + " bytes";
+  if (!text) { output.innerHTML = ""; setStatus("Ready", "dim"); return; }
+  try {
+    const parsed = JSON.parse(text);
+    output.innerHTML = renderNode(parsed, 0);
+    bindFolds();
+    const count = countNodes(parsed);
+    setStatus(`✓ Valid JSON · ${count} nodes`, "ok");
+  } catch (err) {
+    const m = String(err.message);
+    output.innerHTML = `<span class="err">✗ ${esc(m)}</span>`;
+    setStatus("Invalid JSON", "err");
+  }
+}
+
+function countNodes(v) {
+  if (Array.isArray(v)) return 1 + v.reduce((a, x) => a + countNodes(x), 0);
+  if (v && typeof v === "object") return 1 + Object.values(v).reduce((a, x) => a + countNodes(x), 0);
+  return 1;
+}
+
+function bindFolds() {
+  output.querySelectorAll(".fold").forEach((f) => {
+    f.onclick = () => f.classList.toggle("collapsed");
+  });
+}
+
+document.getElementById("format").onclick = () => {
+  try { input.value = JSON.stringify(JSON.parse(input.value), null, 2); process(); }
+  catch { process(); }
+};
+document.getElementById("minify").onclick = () => {
+  try { input.value = JSON.stringify(JSON.parse(input.value)); process(); }
+  catch { process(); }
+};
+document.getElementById("validate").onclick = process;
+document.getElementById("sample").onclick = () => { input.value = JSON.stringify(SAMPLE, null, 2); process(); };
+input.addEventListener("input", () => process());
+</script>
+</body>
+</html>
